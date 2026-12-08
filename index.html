@@ -401,6 +401,40 @@ td{color:#253b4f}
  #customerWorkspace:not(.account-open) .customer-list{max-height:45vh}
 }
 </style>
+
+<style id="payment-management-and-customer-overview">
+.payment-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.payment-history-amount{color:#167044;font-size:17px;white-space:nowrap}
+.payment-history-actions{align-items:center}
+.customer-overview{padding:8px 4px;min-height:520px}
+.customer-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:12px 8px 20px;border-bottom:1px solid #e2eaf1}
+.customer-overview-head h2{margin:5px 0;color:#173b59;font-size:25px}
+.customer-overview-head p{margin:0;color:#63788c;font-size:13px}
+.customer-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 4px}
+.overview-stat{padding:15px;border:1px solid #dce6ee;border-radius:12px;background:linear-gradient(145deg,#fff,#f6f9fc)}
+.overview-stat span{display:block;font-size:11px;color:#63788c}
+.overview-stat b{display:block;margin-top:7px;font-size:17px;color:#183b58;overflow-wrap:anywhere}
+.overview-stat.due{background:#fff8f8;border-color:#f0d9dc}
+.overview-stat.due b{color:#ad3340}
+.customer-overview-activity{margin:18px 4px;padding:16px;border:1px solid #dce6ee;border-radius:13px;background:#fff}
+.customer-overview-activity .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.customer-overview-activity .panel-heading h3{margin:0;color:#173b59}
+.customer-overview-activity .panel-heading p{margin:4px 0 0;color:#718397;font-size:11px}
+.customer-overview-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 7px!important;border:0!important;border-bottom:1px solid #edf1f5!important;border-radius:0!important;background:#fff!important;color:#243e54!important;text-align:left!important;box-shadow:none!important}
+.customer-overview-row:hover{background:#f6faff!important;transform:none!important;box-shadow:none!important}
+.overview-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#e9f4fb;color:#176da1;font-weight:800}
+.overview-activity-icon.pay{background:#eaf7ef;color:#16834b}
+.overview-activity-main{display:block;flex:1;min-width:0}
+.overview-activity-main b{display:block;color:#173b59;font-size:13px}
+.overview-activity-main small{display:block;color:#718397;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+.customer-overview-row>strong{font-size:13px;color:#176da1;white-space:nowrap}
+.customer-overview-row>strong.pay{color:#16834b}
+.overview-no-activity{padding:25px 12px;text-align:center;color:#718397;font-size:12px}
+.customer-overview-tip{display:flex;gap:12px;align-items:flex-start;margin:18px 4px;padding:13px 15px;border:1px solid #d9e8f2;background:#f3f9fd;border-radius:11px;color:#36536c;font-size:12px}
+.customer-overview-tip b{white-space:nowrap;color:#17618e}
+@media(max-width:900px){.customer-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.customer-overview-head{flex-direction:column}.customer-overview-head h2{font-size:21px}.customer-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-overview-row{gap:8px}.customer-overview-row>strong{font-size:11px}}
+</style>
 </head>
 <body><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></symbol>
@@ -438,7 +472,12 @@ td{color:#253b4f}
 <div class="panel dash-panel"><div class="panel-heading"><div><h3>কাস্টমারভিত্তিক হিসাব</h3><p>প্রতিটি কাস্টমারের মোট বিক্রয়, জমা ও বকেয়া</p></div></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>কাস্টমারের নাম</th><th>মোবাইল</th><th class="num">মোট বিক্রয়</th><th class="num">মোট জমা</th><th class="num">বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
 <div class="layout" id="customerWorkspace">
 <aside class="panel"><h3>Customers</h3><input id="search" placeholder="Search name / ID / phone" oninput="renderCustomers()"><div id="customers" class="customer-list"></div></aside>
-<main class="panel"><div id="empty" class="empty"><h2>Select a customer</h2><p>ডেমো হিসেবে Amanullah-এর অ্যাকাউন্ট আগে থেকেই যুক্ত আছে।</p></div>
+<main class="panel"><div id="empty" class="customer-overview">
+ <div class="customer-overview-head"><div><div class="eyebrow">CUSTOMER CENTRE</div><h2>কাস্টমার ম্যানেজমেন্ট</h2><p>বাম পাশের তালিকা থেকে কাস্টমার নির্বাচন করুন অথবা নতুন কাস্টমার যুক্ত করুন।</p></div><button class="primary" onclick="openCustomerModal(false)">＋ নতুন কাস্টমার</button></div>
+ <div class="customer-overview-stats" id="customerOverviewStats"></div>
+ <div class="customer-overview-activity"><div class="panel-heading"><div><h3>সাম্প্রতিক লেনদেন</h3><p>সর্বশেষ বিক্রয় ও টাকা জমার কার্যক্রম</p></div><span class="eyebrow">LATEST ACTIVITY</span></div><div id="customerRecentActivity"></div></div>
+ <div class="customer-overview-tip"><b>দ্রুত ব্যবহার</b><span>কাস্টমারের নাম, মোবাইল বা ঠিকানা দিয়ে বাম পাশের সার্চ বক্সে খুঁজুন। কোনো লেনদেনে ক্লিক করলে সংশ্লিষ্ট কাস্টমারের অ্যাকাউন্ট খুলবে।</span></div>
+</div>
 <div id="account" class="hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 id="cname" style="margin:0 0 5px"></h2><div id="cinfo" class="muted"></div><div id="cid" class="muted"></div></div><div style="text-align:right"><div class="muted">Due</div><strong id="dueTop" style="font-size:25px;color:#b42332"></strong><div class="actions" style="justify-content:flex-end;margin-top:7px"><button class="primary" onclick="tab('newbill',document.querySelector('.tab'))">＋ নতুন চালান</button><button class="soft" onclick="editCustomer()" title="কাস্টমারের তথ্য সম্পাদনা"><svg class="icon"><use href="#i-settings"/></svg> Edit</button><button class="soft" onclick="openCatalog()" title="এই কাস্টমারের পণ্য ও মূল্য"><svg class="icon"><use href="#i-box"/></svg> Prices</button></div></div></div>
 <div class="notice" id="sourceWarning">PDF যাচাই নোট: ০৫/১১/২০২৬ তারিখের চালানে পণ্যের লাইনভিত্তিক যোগফল ১৫,৪২০ টাকা, কিন্তু PDF-এ চালানের সর্বমোট ১৫,৩৫০ টাকা লেখা আছে। সফটওয়্যার ভুল এড়াতে প্রতিটি পণ্যের পরিমাণ × একক দাম থেকে ১৫,৪২০ টাকা গণনা করছে। পার্থক্য: ৭০ টাকা।</div><div class="stats"><div class="stat"><span>Sales</span><strong id="sales"></strong></div><div class="stat"><span>Paid</span><strong id="paid"></strong></div><div class="stat due"><span>Due</span><strong id="due"></strong></div><div class="stat"><span>Bills</span><strong id="invoices"></strong></div></div>
 <div class="tabs"><button class="tab active" onclick="tab('newbill',this)"><svg class="icon"><use href="#i-receipt"/></svg> Invoice</button><button class="tab" onclick="tab('payment',this)"><svg class="icon"><use href="#i-wallet"/></svg> Payment</button><button class="tab" onclick="tab('history',this)"><svg class="icon"><use href="#i-history"/></svg> History</button></div>
@@ -593,6 +632,26 @@ function renderReports(){
  document.getElementById('reportSales').textContent=money(t.sales);document.getElementById('reportPaid').textContent=money(t.paid);document.getElementById('reportDue').textContent=money(t.due);document.getElementById('reportInvoices').textContent=t.invoices.toLocaleString('en-BD');
  document.getElementById('reportRows').innerHTML=db.customers.map(c=>{let x=totals(c);return `<tr><td><button class="customer-name-link" onclick="openCustomerAccount('${c.id}')">${esc(c.id)}</button></td><td><button class="customer-name-link" onclick="openCustomerAccount('${c.id}')">${esc(c.name)}</button></td><td>${esc(c.phone||'—')}</td><td class="num">${money(x.s)}</td><td class="num">${money(x.p)}</td><td class="num" style="color:${x.d>0?'#b42332':'#16834b'};font-weight:800">${money(x.d)}</td><td><button class="primary" onclick="openCustomerAccount('${c.id}')">Open</button></td></tr>`}).join('');
 }
+
+function renderCustomerOverview(){
+ const stats=allTotals();
+ const statsEl=document.getElementById('customerOverviewStats');
+ if(!statsEl)return;
+ statsEl.innerHTML=`<div class="overview-stat"><span>মোট কাস্টমার</span><b>${db.customers.length.toLocaleString('en-BD')}</b></div><div class="overview-stat"><span>মোট বিক্রয়</span><b>${money(stats.sales)}</b></div><div class="overview-stat"><span>মোট জমা</span><b>${money(stats.paid)}</b></div><div class="overview-stat due"><span>মোট বকেয়া</span><b>${money(stats.due)}</b></div>`;
+ const recent=[];
+ db.customers.forEach(c=>{
+  c.invoices.forEach(v=>recent.push({type:'sale',date:v.date||'',amount:v.total,c,detail:v.id}));
+  c.payments.forEach((v,index)=>recent.push({type:'pay',date:v.date||'',amount:v.amount,c,detail:v.note||('Payment #'+(index+1))}));
+ });
+ recent.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const activity=document.getElementById('customerRecentActivity');
+ if(!activity)return;
+ activity.innerHTML=recent.slice(0,10).map(x=>`<button class="customer-overview-row" onclick="openCustomerAccount('${x.c.id}')">
+  <span class="overview-activity-icon ${x.type==='pay'?'pay':''}">${x.type==='pay'?'৳':'↗'}</span>
+  <span class="overview-activity-main"><b>${esc(x.c.name)}</b><small>${x.type==='pay'?'টাকা জমা':'নতুন বিক্রয়'} · ${bd(x.date)} · ${esc(x.c.id)}</small><small>${esc(x.detail)}</small></span>
+  <strong class="${x.type==='pay'?'pay':''}">${x.type==='pay'?'− ':'+ '}${money(x.amount)}</strong>
+ </button>`).join('')||'<div class="overview-no-activity">এখনো কোনো বিক্রয় বা টাকা জমার রেকর্ড নেই। নতুন কাস্টমার যুক্ত করে কাজ শুরু করুন।</div>';
+}
 function navView(view){
  const workspace=document.getElementById('customerWorkspace');
  workspace.classList.remove('account-open');
@@ -600,7 +659,7 @@ function navView(view){
  ['dashboard','customers','reports'].forEach(x=>document.getElementById('nav-'+x)?.classList.toggle('active',x===view));
  document.getElementById('nav-products')?.classList.toggle('active',view==='products');document.getElementById('nav-settings')?.classList.toggle('active',view==='settings');
  document.getElementById('dashboardView').classList.toggle('view-hidden',view!=='dashboard');document.getElementById('reportsView').classList.toggle('view-hidden',view!=='reports');document.getElementById('customerWorkspace').classList.toggle('view-hidden',!['customers','products'].includes(view));
- if(view==='dashboard')renderDashboard();if(view==='reports')renderReports();if(view==='customers'){renderCustomers();if(cust())renderHistory();}if(view==='products'){renderCustomers();openCatalog();}if(view==='settings')showShopSettings();
+ if(view==='dashboard')renderDashboard();if(view==='reports')renderReports();if(view==='customers'){renderCustomers();if(cust())renderHistory();renderCustomerOverview();}if(view==='products'){renderCustomers();openCatalog();}if(view==='settings')showShopSettings();
 }
 function showShopSettings(){openModal('শপ পরিচিতি ও যোগাযোগ',`<div class="settings-brand"><div class="brand-mark">G</div><div><b>Global Shop BD 24</b><small>Customer Ledger Pro</small></div></div><div class="field"><label>শপের নাম</label><input value="Global Shop BD 24" readonly></div><div class="field"><label>WhatsApp / যোগাযোগ নম্বর</label><input value="01726355118" readonly></div><div class="field"><label>ওয়েবসাইট</label><input value="https://globalshopbd24.com/" readonly></div><div class="notice">এই পরিচিতি সফটওয়্যারের হেডার এবং কাস্টমারের PDF স্টেটমেন্টে প্রদর্শিত হয়। GitHub Pages শুধু HTML হোস্ট করে; একাধিক ডিভাইসে একই ডেটার জন্য অনলাইন ডেটাবেজ/ব্যাকএন্ড লাগবে।</div><a class="settings-link" href="https://globalshopbd24.com/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন ↗</a><a class="settings-link" href="https://wa.me/8801726355118" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ ↗</a>`);}
 
@@ -656,6 +715,30 @@ function editInvoice(id){let c=cust(),v=c.invoices.find(x=>x.id===id);if(!v)retu
 function cancelInvoiceEdit(){editingInvoiceId=null;draft=[];document.getElementById('invoiceNote').value='';document.querySelector('#newbill h3').textContent='New Invoice';document.getElementById('billDate').value=dateNow();renderDraft()}
 function deleteInvoice(id){let c=cust(),v=c.invoices.find(x=>x.id===id);if(!v)return;if(!confirm(v.id+' ('+bd(v.date)+') চালানটি স্থায়ীভাবে মুছে ফেলবেন? এই চালানের বকেয়া পুনর্গণনা হবে।'))return;c.invoices=c.invoices.filter(x=>x.id!==id);if(editingInvoiceId===id)cancelInvoiceEdit();save();select(c.id)}
 function savePayment(){let c=cust(),date=document.getElementById('payDate').value,amount;try{amount=paisa(document.getElementById('payAmount').value)}catch(e){alert(e.message);return}if(!date||amount<=0){alert('তারিখ ও জমার পরিমাণ সঠিকভাবে দিন');return}c.payments.push({date,amount,note:document.getElementById('payNote').value.trim()});save();document.getElementById('payAmount').value='';document.getElementById('payNote').value='';select(c.id);alert('জমার হিসাব সংরক্ষিত হয়েছে')}
+function editPayment(index){
+ const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
+ openModal('টাকা জমার হিসাব সংশোধন',`<div class="notice">শুধু ${esc(c.name)}-এর এই জমার রেকর্ডটি পরিবর্তন হবে। সংরক্ষণের আগে আবার নিশ্চিত করা হবে।</div>
+ <div class="field"><label>জমার তারিখ</label><input id="editPayDate" type="date" value="${esc(p.date||'')}"></div>
+ <div class="field"><label>জমার পরিমাণ (৳)</label><input id="editPayAmount" type="number" min="0.01" step="0.01" value="${(p.amount/100).toFixed(2)}"></div>
+ <div class="field"><label>বিবরণ / নোট</label><input id="editPayNote" maxlength="240" value="${esc(p.note||'')}"></div>
+ <div class="actions"><button class="primary" onclick="updatePayment(${index})">পরিবর্তন সংরক্ষণ</button><button class="soft" onclick="closeModal()">বাতিল</button></div>`);
+}
+function updatePayment(index){
+ const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
+ const date=document.getElementById('editPayDate').value,note=document.getElementById('editPayNote').value.trim();
+ let amount;try{amount=paisa(document.getElementById('editPayAmount').value)}catch(e){alert(e.message);return}
+ if(!date||amount<=0){alert('তারিখ ও জমার পরিমাণ সঠিকভাবে দিন।');return}
+ const msg='আপনি কি নিশ্চিত যে এই জমার রেকর্ডটি পরিবর্তন করতে চান?\\n\\nআগের তারিখ: '+bd(p.date)+'\\nনতুন তারিখ: '+bd(date)+'\\nআগের জমা: '+money(p.amount)+'\\nনতুন জমা: '+money(amount)+'\\n\\nপরিবর্তনের ফলে কাস্টমারের বকেয়া পুনর্গণনা হবে।';
+ if(!confirm(msg))return;
+ p.date=date;p.amount=amount;p.note=note;save();closeModal();select(c.id);alert('পেমেন্টের তথ্য সফলভাবে সংশোধন হয়েছে। বকেয়া পুনর্গণনা করা হয়েছে।');
+}
+function deletePayment(index){
+ const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
+ const msg='সতর্কতা: আপনি কি নিশ্চিতভাবে এই টাকা জমার রেকর্ডটি মুছে ফেলতে চান?\\n\\nকাস্টমার: '+c.name+'\\nতারিখ: '+bd(p.date)+'\\nজমার পরিমাণ: '+money(p.amount)+'\\nবিবরণ: '+(p.note||'—')+'\\n\\nমুছে ফেললে এই টাকা আর জমা হিসেবে গণনা হবে না এবং বকেয়া '+money(p.amount)+' বৃদ্ধি পাবে।\\n\\nএই কাজটি Undo করা যাবে না।';
+ if(!confirm(msg))return;
+ c.payments.splice(index,1);save();select(c.id);alert('পেমেন্ট রেকর্ড মুছে ফেলা হয়েছে। বকেয়া পুনর্গণনা করা হয়েছে।');
+}
+
 function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modalBg').classList.add('show')}function closeModal(){document.getElementById('modalBg').classList.remove('show')}
 function openCustomerModal(edit=false){let c=edit?cust():null;openModal(edit?'কাস্টমার সম্পাদনা':'নতুন কাস্টমার',`<div class="field"><label>নাম</label><input id="mname" value="${esc(c?.name||'')}"></div><div class="grid2"><div class="field"><label>মোবাইল</label><input id="mphone" value="${esc(c?.phone||'')}"></div><div class="field"><label>ঠিকানা</label><input id="maddress" value="${esc(c?.address||'')}"></div></div><button class="primary" onclick="saveCustomer(${edit})">সংরক্ষণ</button>`)}
 function saveCustomer(edit){let name=document.getElementById('mname').value.trim();if(!name){alert('নাম লিখুন');return}let c;if(edit){c=cust();c.name=name;c.phone=document.getElementById('mphone').value.trim();c.address=document.getElementById('maddress').value.trim()}else{let id='C-'+String(db.nextCustomer++).padStart(5,'0');c={id,name,phone:document.getElementById('mphone').value.trim(),address:document.getElementById('maddress').value.trim(),catalog:[],invoices:[],payments:[]};db.customers.push(c);current=id}save();closeModal();select(c.id);if(!edit)openCatalog()}
@@ -664,7 +747,25 @@ function openCatalog(){let c=cust(),rows=c.catalog.map(p=>`<tr><td><input id="pn
 function addProduct(){let c=cust(),name=document.getElementById('newname').value.trim(),price;try{price=paisa(document.getElementById('newprice').value)}catch(e){alert(e.message);return}if(!name){alert('পণ্যের নাম লিখুন');return}if(c.catalog.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('এই কাস্টমারের তালিকায় একই নামের পণ্য আছে');return}c.catalog.push({id:'P-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,price,active:true});save();openCatalog();renderOptions()}
 function updateProduct(id){let c=cust(),p=c.catalog.find(x=>x.id===id),name=document.getElementById('pn_'+id).value.trim(),price;try{price=paisa(document.getElementById('pr_'+id).value)}catch(e){alert(e.message);return}if(!name){alert('পণ্যের নাম খালি রাখা যাবে না');return}if(c.catalog.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert('একই নামে পণ্য আছে');return}p.name=name;p.price=price;save();openCatalog();renderOptions();renderHistory()}
 function toggleProduct(id){let p=cust().catalog.find(x=>x.id===id);p.active=p.active===false?true:false;save();openCatalog();renderOptions()}
-function renderHistory(){let c=cust();if(!c)return;let es=[...c.invoices.map(x=>({type:'bill',date:x.date,x})),...c.payments.map(x=>({type:'pay',date:x.date||'',x}))].sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='bill'?-1:1));document.getElementById('historyContent').innerHTML=es.map(e=>e.type==='bill'?`<div class="panel" style="margin:8px 0;padding:12px"><b>${esc(e.x.id)} · ${bd(e.date)}</b><b style="float:right">${money(e.x.total)}</b><div class="actions" style="margin-top:8px"><button class="soft" onclick="editInvoice('${e.x.id}')">চালান সংশোধন</button><button class="danger-icon" type="button" title="চালান মুছুন" aria-label="চালান মুছুন" onclick="deleteInvoice('${e.x.id}')">×</button></div><details open><summary>পণ্যের বিস্তারিত দেখুন</summary>${e.x.items.map(x=>`<div class="muted">${esc(c.catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale)} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?`<div class="invoice-note-preview">নোট: ${esc(x.note)}</div>`:''}</div>`).join('')}${e.x.note?`<div class="invoice-note-preview"><b>চালানের নোট:</b> ${esc(e.x.note)}</div>`:''}</details></div>`:`<div class="panel" style="margin:8px 0;padding:12px;border-left:4px solid #16834b"><b>${e.x.note||'টাকা জমা'}</b><b style="float:right;color:#16834b">− ${money(e.x.amount)}</b><div class="muted">${bd(e.date)}</div></div>`).join('')||'<div class="empty">লেনদেন নেই</div>';let t=totals(c);document.getElementById('historyContent').innerHTML+=`<div class="summary"><div class="sum"><span>সর্বমোট বিল</span><b>${money(t.s)}</b></div><div class="sum"><span>Paid</span><b>− ${money(t.p)}</b></div><div class="sum due"><span>Due</span><b>${money(t.d)}</b></div></div>`}
+function renderHistory(){
+ let c=cust();if(!c)return;
+ let es=[
+  ...c.invoices.map(x=>({type:'bill',date:x.date,x})),
+  ...c.payments.map((x,index)=>({type:'pay',date:x.date||'',x,index}))
+ ].sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='bill'?-1:1));
+ document.getElementById('historyContent').innerHTML=es.map(e=>e.type==='bill'
+ ?`<div class="panel" style="margin:8px 0;padding:12px"><b>${esc(e.x.id)} · ${bd(e.date)}</b><b style="float:right">${money(e.x.total)}</b><div class="actions" style="margin-top:8px"><button class="soft" onclick="editInvoice('${e.x.id}')">চালান সংশোধন</button><button class="danger-icon" type="button" title="চালান মুছুন" aria-label="চালান মুছুন" onclick="deleteInvoice('${e.x.id}')">×</button></div><details open><summary>পণ্যের বিস্তারিত দেখুন</summary>${e.x.items.map(x=>`<div class="muted">${esc(c.catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale)} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?`<div class="invoice-note-preview">নোট: ${esc(x.note)}</div>`:''}</div>`).join('')}${e.x.note?`<div class="invoice-note-preview"><b>চালানের নোট:</b> ${esc(e.x.note)}</div>`:''}</details></div>`
+ :`<div class="panel payment-history-card" style="margin:8px 0;padding:12px;border-left:4px solid #16834b">
+   <div class="payment-history-head"><div><b>${esc(e.x.note||'টাকা জমা')}</b><div class="muted">${bd(e.date)} · Payment #${e.index+1}</div></div><b class="payment-history-amount">− ${money(e.x.amount)}</b></div>
+   <div class="actions payment-history-actions" style="margin-top:9px">
+    <button class="soft" onclick="editPayment(${e.index})"><svg class="icon"><use href="#i-settings"/></svg> সংশোধন</button>
+    <button class="danger-icon" type="button" title="জমার রেকর্ড মুছুন" aria-label="জমার রেকর্ড মুছুন" onclick="deletePayment(${e.index})">×</button>
+   </div>
+  </div>`
+ ).join('')||'<div class="empty">লেনদেন নেই</div>';
+ let t=totals(c);
+ document.getElementById('historyContent').innerHTML+=`<div class="summary"><div class="sum"><span>সর্বমোট বিল</span><b>${money(t.s)}</b></div><div class="sum"><span>Paid</span><b>− ${money(t.p)}</b></div><div class="sum due"><span>Due</span><b>${money(t.d)}</b></div></div>`
+}
 function statement(c){let t=totals(c),inv=[...c.invoices].sort((a,b)=>a.date.localeCompare(b.date));let sections=inv.map((v,i)=>`<section class="psection"><h3>চালান-${i+1}: পণ্য বিক্রয় বিল <span>তারিখ: ${bd(v.date)}</span></h3><table><thead><tr><th>ক্রম</th><th>পণ্যের বিবরণ</th><th class="num">পরিমাণ</th><th class="num">একক দাম (টাকা)</th><th class="num">মোট দাম (টাকা)</th></tr></thead><tbody>${v.items.map((x,j)=>`<tr><td>${j+1}</td><td>${esc(c.catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale)}${x.note?`<div class="statement-note">নোট: ${esc(x.note)}</div>`:''}</td><td class="num">${x.qty} পিস</td><td class="num">${money(x.unit).slice(1)}</td><td class="num">${money(x.unit*x.qty).slice(1)}</td></tr>`).join('')}<tr class="totalrow"><td colspan="4" class="num">চালান-${i+1} সর্বমোট (${bd(v.date)}):</td><td class="num">${money(v.total).slice(1)}/-</td></tr></tbody></table>${v.note?`<div class="statement-invoice-note"><b>চালানের নোট:</b> ${esc(v.note)}</div>`:''}</section>`).join('');
 let pay=c.payments.map(p=>`<div class="sum"><span>${p.date?bd(p.date)+' তারিখের জমা':'পূর্বের জমা (তারিখ উল্লেখ নেই)'}${p.note&& !p.note.startsWith('পূর্বের')?' ('+esc(p.note)+')':''}:</span><b>(−) ${money(p.amount)}</b></div>`).join('');
 return `<div class="phead"><div><div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#9fdcf5">GLOBAL SHOP BD 24</div><h1>কাস্টমার লেজার স্টেটমেন্ট</h1><div>বিক্রয় চালান · পেমেন্ট · সম্পূর্ণ ক্রয় ইতিহাস ও বকেয়া হিসাব</div><div style="margin-top:9px;font-size:10px;color:#d8e8f4">☎ 01726355118 &nbsp; | &nbsp; globalshopbd24.com</div></div><div class="pmeta"><b>গ্রাহকের নাম: ${esc(c.name)}</b><br>ঠিকানা: ${esc(c.address||'—')}<br>মোবাইল: ${esc(c.phone||'—')}<br>Customer ID: ${esc(c.id)}<br><span style="font-size:10px;color:#b9d8eb">স্টেটমেন্ট তারিখ: ${bd(dateNow())}</span></div></div>${sections}<div class="summary"><h2>চূড়ান্ত হিসাব ও বকেয়া সারসংক্ষেপ (Ledger Summary)</h2>${inv.map((v,i)=>`<div class="sum"><span>চালান-${i+1} এর মোট বিল (${bd(v.date)}):</span><b>${money(v.total)}</b></div>`).join('')}<div class="sum"><b>সর্বমোট প্রদেয় বিল (Total Bill):</b><b>${money(t.s)}</b></div>${pay}<div class="sum"><b>Paid (Total Paid):</b><b>(−) ${money(t.p)}</b></div><div class="sum due"><span>অবশিষ্ট মোট বকেয়া (Net Due):</span><b>${money(t.d)}</b></div></div><div class="pfoot"><span>প্রস্তুতকারক: Global Shop BD 24 · 01726355118</span><span>globalshopbd24.com · হালনাগাদ: ${bd(dateNow())}</span></div>`}
