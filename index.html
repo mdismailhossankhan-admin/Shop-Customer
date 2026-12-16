@@ -1,923 +1,339 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Customer-wise Ledger & Billing</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLOBAL SHOP BD 24 — Customer Ledger Pro V8</title>
 <style>
-:root{--navy:#101a2e;--blue:#087db5;--green:#16834b;--red:#b42332;--line:#d9e1e8;--bg:#f3f6fa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif}
-button,input{font:inherit}button{border:0;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.success{background:var(--green);color:#fff}.soft{background:#edf2f7;color:#263445}.danger{background:#fff0f0;color:var(--red);border:1px solid #ffd3d3}
-header{background:var(--navy);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:20px;font-weight:800}.brand small{display:block;font-size:12px;color:#aebfd0;font-weight:400}
-.wrap{max-width:1450px;margin:auto;padding:20px}.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:280px 1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #15283b08}
-input{width:100%;border:1px solid #cbd5df;border-radius:8px;padding:10px;outline:none}input:focus{border-color:var(--blue)}label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}.field{margin-bottom:12px}.muted{font-size:12px;color:#697586}
-.customer-list{display:grid;gap:7px;max-height:65vh;overflow:auto;margin-top:10px}.customer-item{width:100%;text-align:left;background:#f7f9fc;border:1px solid #e5ebf1;color:#172033}.customer-item.active{background:#e8f5fb;border-color:var(--blue)}.customer-item b,.customer-item span{display:block}.customer-item span{font-size:11px;color:#657386;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{border:1px solid var(--line);background:#fbfcfe;padding:12px;border-radius:9px}.stat span{font-size:12px;color:#687587}.stat strong{display:block;font-size:19px;margin-top:5px}.due strong{color:var(--red)}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:15px}.tab{background:#edf2f7;color:#445}.tab.active{background:var(--blue);color:white}.section{display:none}.section.active{display:block}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.entry{display:grid;grid-template-columns:minmax(160px,2fr) 100px 130px auto;gap:8px;align-items:end;padding:12px;background:#f6f9fc;border:1px solid var(--line);border-radius:9px;margin:12px 0}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;min-width:630px}th,td{padding:9px;border-bottom:1px solid var(--line);font-size:13px;text-align:left}th{background:#eff4f9}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.totalrow{background:#eaf8ef;color:#14643c;font-weight:bold}
-.notice{padding:10px 12px;border:1px solid #f1dda5;background:#fff8e7;border-radius:8px;font-size:12px;color:#76570c;margin:12px 0}.empty{text-align:center;padding:28px;color:#758195}
-.modal-bg{display:none;position:fixed;inset:0;background:#071426a8;z-index:9;align-items:center;justify-content:center;padding:15px}.modal-bg.show{display:flex}.modal{background:#fff;border-radius:13px;padding:19px;width:min(700px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.hidden{display:none!important}
-footer{text-align:center;padding:20px;color:#8894a3;font-size:12px}
-#printArea{display:none}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.customer-list{max-height:210px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:580px){.wrap{padding:10px}.grid2{grid-template-columns:1fr}.entry{grid-template-columns:1fr 1fr}.entry .wide{grid-column:1/-1}}
-@media print{@page{size:A4;margin:13mm}body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;font-size:10px;color:#172033}.phead{background:#101a2e!important;color:white!important;padding:15px;display:flex;justify-content:space-between;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.phead h1{margin:0 0 5px;color:#48c8ef;font-size:18px}.pmeta{text-align:right;line-height:1.8}.psection{margin-top:16px;break-inside:avoid}.psection h3{font-size:12px;border-bottom:2px solid #1687bd;padding-bottom:6px}.psection h3 span{float:right;color:#087db5}#printArea table{width:100%;min-width:0}#printArea th,#printArea td{font-size:9px;padding:5px;border:1px solid #d5dee7}#printArea th{background:#edf3f8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.totalrow{background:#eaf8ef!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.summary{margin-top:18px;padding:12px;border:1px solid #d5dee7;border-left:4px solid #087db5;break-inside:avoid}.summary h2{font-size:14px}.sum{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e4eaf0}.sum.due{font-size:14px;font-weight:bold;color:#b42332;border-top:2px solid #1687bd;margin-top:5px}.pfoot{margin-top:20px;border-top:1px solid #ddd;padding-top:7px;color:#899;font-size:9px;display:flex;justify-content:space-between}}
-</style>
-<style id="professional-ui">
-:root{--navy:#142238;--blue:#087eae;--green:#16834b;--red:#b42332;--line:#dce4ec;--bg:#eef3f8}
-body{background:linear-gradient(135deg,#edf3f8 0%,#f7f9fc 55%,#edf3f8 100%);color:#172536;font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;padding:16px max(20px,calc((100vw - 1450px)/2));box-shadow:0 5px 22px #0c20351c;background:linear-gradient(110deg,#101a2e,#1b3552)}
-.brand{letter-spacing:.2px;font-size:21px}.brand:before{content:"";display:inline-block;width:5px;height:29px;border-radius:5px;background:#31b8df;vertical-align:middle;margin-right:11px}
-.brand small{margin-left:16px;letter-spacing:.1px}
-.wrap{max-width:1500px;padding:24px}
-.panel{border:1px solid #dbe4ed;border-radius:15px;box-shadow:0 8px 26px #1b35520b;padding:20px}
-aside.panel{position:sticky;top:94px;height:fit-content}
-.panel h2,.panel h3{letter-spacing:.1px;color:#15263a}
-.customer-item{border-radius:10px;padding:12px;transition:.15s;background:#fbfcfe}
-.customer-item:hover{border-color:#7abbd7;transform:translateY(-1px);box-shadow:0 4px 12px #0b729a10}
-.customer-item.active{background:#eaf6fb;border-color:#087eae;box-shadow:inset 3px 0 #087eae}
-button{transition:transform .12s,box-shadow .12s,background .12s;border-radius:9px}
-button:hover{transform:translateY(-1px);box-shadow:0 4px 12px #12243b18}
-button:active{transform:translateY(0)}
-.primary{background:linear-gradient(135deg,#0784b8,#086d9e)}.success{background:linear-gradient(135deg,#168c54,#107443)}
-.soft{background:#edf3f8;border:1px solid #dbe4ed;color:#2a4055}
-.danger{background:#fff5f5;border-color:#f5caca}
-.stats{gap:12px}.stat{border-radius:12px;padding:15px 16px;background:linear-gradient(145deg,#fff,#f9fbfd);box-shadow:0 3px 10px #132b4308}
-.stat strong{font-size:21px;color:#152b40}.stat.due{border-color:#f0d5d8;background:linear-gradient(145deg,#fff,#fff8f8)}
-.stat.due strong{color:#b42332}
-.tabs{gap:8px;border-bottom:1px solid #e1e8ef}.tab{border:1px solid #e0e7ee;padding:10px 15px}.tab.active{background:linear-gradient(135deg,#087eae,#096b98);border-color:#087eae;box-shadow:0 4px 12px #087eae2b}
-input{border-color:#cbd7e2;border-radius:9px;background:#fff}input:focus{box-shadow:0 0 0 3px #087eae18}
-.table-wrap{border-radius:11px;box-shadow:0 2px 10px #12243b07}
-th{background:#edf3f8;color:#23384e;font-weight:800}td,th{padding:10px 11px}
-.notice{border-radius:10px;line-height:1.65}
-.modal{border-radius:16px;box-shadow:0 20px 65px #07142655}
-.modalhead{position:sticky;top:0;background:white;padding-bottom:10px;z-index:2}
-footer{color:#8a98a8}
-@media(max-width:900px){aside.panel{position:static}}
-</style>
-<style id="global-shop-pro-theme">
-:root{--ink:#172b43;--muted:#6b7d90;--brand:#145b91;--accent:#ef8b36}
-body{background:linear-gradient(135deg,#edf3f9,#f7f9fc 58%,#eaf1f8);color:var(--ink)}
-.topbar{position:sticky;top:0;z-index:20;min-height:78px;padding:12px 26px;background:linear-gradient(110deg,#10233b,#174e7c 72%,#1b6594);display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 8px 28px #10243d25}
-.brand-lockup{display:flex;align-items:center;gap:12px;min-width:260px}.brand-mark,.welcome-icon{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#fff,#dcecf8);color:#145b91;display:grid;place-items:center;font-weight:900;font-size:24px;border:2px solid #f3a34d}
-.brand{font-size:20px;color:#fff;line-height:1.25}.brand small{font-size:11px;color:#d7e7f5;margin:4px 0 0}
-.shop-contact{display:flex;flex-direction:column;gap:4px;color:#e5f2fb;font-size:12px;text-align:right}.shop-contact a{color:#a9def8;text-decoration:none}.top-actions .soft{background:#ffffff15;border:1px solid #ffffff3a;color:white}
-.wrap{max-width:1700px;margin:0 auto;padding:20px 22px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:17px;align-items:start}
-.app-nav{grid-column:1;grid-row:1 / span 4;position:sticky;top:96px;padding:14px 11px!important;border-radius:16px;min-height:calc(100vh - 120px)}
-.nav-caption{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#8b9aaa;padding:8px 12px 10px}.nav-link{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;margin:3px 0;background:transparent;color:#52677d;border-radius:10px;font-size:13px}.nav-link span{width:20px;text-align:center;font-size:17px}.nav-link:hover{background:#f0f6fb;color:#145b91;box-shadow:none;transform:none}.nav-link.active{background:linear-gradient(100deg,#145b91,#2076aa);color:white;box-shadow:0 5px 14px #145b9133}.nav-divider{height:1px;background:#e6edf3;margin:13px 8px}.nav-shop-card{margin:25px 5px 5px;padding:13px 11px;border-radius:12px;background:#f0f7fc;border:1px solid #dce9f3;display:flex;flex-direction:column;gap:6px}.nav-shop-card b{font-size:12px;color:#174f7b}.nav-shop-card small,.nav-shop-card a{font-size:10px;color:#7b8ea1}.nav-shop-card a{color:#087eae;text-decoration:none}
-.dashboard-view,.layout,.wrap>.notice{grid-column:2;min-width:0}.view-hidden{display:none!important}.layout{grid-template-columns:260px minmax(0,1fr);gap:16px}
-.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:3px 0 18px}.page-heading h1{font-size:25px;margin:2px 0 4px;color:#152d47}.page-heading p{margin:0;color:#718398;font-size:12px}.eyebrow{font-size:10px;letter-spacing:1.7px;color:#1681b3;font-weight:900}.heading-actions{display:flex;gap:8px;flex-wrap:wrap}
-.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 16px}.dash-stat{position:relative;background:#fff;border:1px solid #dfe8ef;border-radius:14px;padding:17px 18px;min-height:120px;box-shadow:0 5px 18px #17365108}.dash-stat span{display:block;color:#728397;font-size:12px}.dash-stat strong{display:block;font-size:23px;color:#193a59;margin:9px 0 4px}.dash-stat small{font-size:10px;color:#9aa8b6}.dash-stat i{position:absolute;right:15px;top:16px;font-style:normal;font-size:23px;color:#b7d6e8;background:#edf7fc;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.dash-stat.due-card{background:#fff8f8;border-color:#f0dfe0}.dash-stat.due-card strong{color:#b42332}
-.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:14px}.dash-panel{border-radius:15px;padding:17px!important}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-heading h3{margin:0;font-size:15px}.panel-heading p{margin:4px 0 0;font-size:11px;color:#8999a9}
-.quick-panel>button{width:100%;display:flex;justify-content:space-between;align-items:center;background:#f5f8fb;color:#29445e;border:1px solid #e5edf3;margin:8px 0;text-align:left;padding:12px 13px;font-size:12px}.quick-panel>button span{font-size:19px;color:#1681b3}
-.activity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid #edf1f5;font-size:12px}.activity-left{display:flex;align-items:center;gap:10px}.activity-dot{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#e9f5fb;color:#1375a5;font-weight:800}.activity-dot.pay{background:#eaf7ef;color:#16834b}.activity-row small{display:block;color:#93a1af;margin-top:3px}.activity-amount{font-weight:800;white-space:nowrap;color:#21415e}.activity-amount.pay{color:#16834b}
-.welcome-strip{grid-column:2;display:flex;align-items:center;gap:13px;margin-top:15px;padding:14px 17px;border:1px solid #d9e8f2;background:#f5fbff;border-radius:14px}.welcome-icon{flex:0 0 40px;width:40px;height:40px;font-size:20px}.welcome-strip b{font-size:13px;color:#174f7b}.welcome-strip p{font-size:11px;color:#77899b;margin:4px 0 0}.welcome-strip a{margin-left:auto;font-size:11px;color:#087eae;text-decoration:none;white-space:nowrap}
-#customerWorkspace>aside,#customerWorkspace>main{border-radius:15px;min-width:0}.settings-brand{display:flex;align-items:center;gap:12px;padding:12px;background:#f1f7fb;border-radius:12px;margin-bottom:15px}.settings-brand small{display:block;color:#7d8fa1;font-size:11px}.settings-link{display:inline-block;margin:8px 10px 0 0;color:#087eae;font-size:12px}
-@media(max-width:1100px){.topbar{flex-wrap:wrap}.shop-contact{display:none}.wrap{grid-template-columns:185px minmax(0,1fr);padding:14px}.layout{grid-template-columns:220px minmax(0,1fr)}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.topbar{padding:12px}.brand-lockup{min-width:0}.brand{font-size:16px}.brand small{font-size:9px}.top-actions{width:100%}.top-actions button{flex:1}.wrap{display:flex;flex-direction:column;padding:10px}.app-nav{position:static;min-height:0;width:100%;display:flex;flex-wrap:wrap;gap:3px;align-items:center}.nav-caption,.nav-divider,.nav-shop-card{display:none}.nav-link{width:auto;flex:1 1 42%;padding:9px 8px;font-size:11px}.dashboard-view,.layout,.wrap>.notice{width:100%}.layout{display:grid;grid-template-columns:1fr}.dashboard-grid{grid-template-columns:1fr}.page-heading{align-items:flex-start;flex-direction:column}.welcome-strip{width:100%;flex-wrap:wrap}.welcome-strip a{margin-left:53px}.dashboard-stats{gap:8px}.dash-stat{padding:13px;min-height:105px}.dash-stat strong{font-size:19px}}
-</style>
-<style id="global-shop-final-polish">
-:root{--brand-navy:#102b49;--brand-blue:#176da1;--brand-sky:#eaf4fb;--brand-orange:#ef8b36;--brand-orange-dark:#d97724}
-.topbar{background:linear-gradient(112deg,#102b49 0%,#145786 72%,#1b6e9f 100%)}
-.brand-mark,.welcome-icon{border-color:#efad65;box-shadow:0 3px 10px #0a274020}
-.nav-link.active{background:linear-gradient(105deg,#145b91,#2180b6)}
-button{border-radius:10px;min-height:36px;font-weight:750;letter-spacing:.05px;box-shadow:0 1px 2px #0b29400a}
-button:focus-visible,a:focus-visible{outline:3px solid #f2a04c;outline-offset:2px}
-button:hover{filter:brightness(1.04);box-shadow:0 5px 14px #102b4920}
-.primary{background:linear-gradient(135deg,#176da1,#10547f);color:#fff}
-.success{background:linear-gradient(135deg,#ef963f,#dc7628);color:#fff}
-.soft{background:linear-gradient(180deg,#fff,#f0f5f9);border:1px solid #d6e2ec;color:#24425d}
-.danger{background:linear-gradient(180deg,#fff8f7,#ffeded);border:1px solid #f0cccc;color:#a92d39}
-.tab.active{background:linear-gradient(135deg,#176da1,#10547f)}
-.customer-item{border-radius:11px;border:1px solid #e1eaf1;background:linear-gradient(180deg,#fff,#f7fafc)}
-.customer-item:hover{border-color:#efad65;background:#fffaf4}
-.customer-item.active{background:#eaf4fb;border-color:#176da1;box-shadow:inset 3px 0 #ef8b36}
-.dash-stat{border-top:3px solid #d8eaf5}
-.dash-stat.due-card{border-top-color:#d96a62}
-.panel{box-shadow:0 7px 22px #1736510b}
-.page-heading h1{letter-spacing:-.3px}
-.table-wrap{border-color:#dbe6ef}
-th{background:linear-gradient(180deg,#f3f8fc,#eaf2f8);color:#1e3c58}
-.customer-name-link{padding:0!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#155f91!important;text-align:left!important;font-weight:800!important}
-.customer-name-link:hover{text-decoration:underline;filter:none}
-@media(max-width:760px){.nav-link{border:1px solid #e3ebf2}.nav-link.active{border-color:#145b91}}
-</style>
-
-<style id="icon-first-demo">
-.icon{width:18px;height:18px;display:inline-block;vertical-align:-4px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.nav-link{justify-content:flex-start;gap:11px}.tab{gap:7px}
-.backup-mini{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid #dce8e2;background:#f2faf5;color:#236642;border-radius:10px;font-size:11px;font-weight:700;margin-top:8px}
-.backup-dot{width:8px;height:8px;border-radius:50%;background:#20a464;box-shadow:0 0 0 3px #20a46422}
-.backup-mini.error{background:#fff5f4;border-color:#f1d1ce;color:#a83232}.backup-mini.error .backup-dot{background:#c43c3c}
-</style>
-
-<style id="compact-single-line-ui">
-.wrap{padding:14px 16px;grid-template-columns:164px minmax(0,1fr);gap:12px}
-.app-nav{top:88px;min-height:calc(100vh - 102px);padding:10px 8px!important}
-.nav-caption{font-size:9px;padding:6px 9px}
-.nav-link{padding:9px 10px;margin:2px 0;font-size:12px;gap:8px;border-radius:9px}
-.nav-link .icon{width:16px;height:16px;flex-basis:16px}
-.nav-shop-card{margin:14px 3px 4px;padding:9px}
-.nav-divider{margin:8px 6px}
-.layout{grid-template-columns:194px minmax(0,1fr);gap:12px}
-.panel{padding:12px}
-.customer-list{max-height:calc(100vh - 260px)}
-.customer-item{padding:8px 9px}
-.customer-item b{font-size:12px}
-.customer-item span{font-size:10px;margin-top:2px}
-#account>div:first-child{align-items:center!important;gap:8px!important}
-#account>div:first-child>div:first-child{min-width:180px}
-#account>div:first-child>div:last-child{display:flex!important;align-items:center;gap:9px;text-align:right!important}
-#account>div:first-child>div:last-child .muted{font-size:10px;white-space:nowrap}
-#dueTop{font-size:19px!important;white-space:nowrap}
-#account>div:first-child .actions{margin:0!important;gap:5px}
-#account>div:first-child .actions button{padding:7px 9px;font-size:11px;white-space:nowrap}
-#sourceWarning{padding:7px 9px;font-size:10px;line-height:1.4;margin:8px 0}
-.stats{gap:7px;margin:9px 0}
-.stat{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-.stat span{font-size:10px;white-space:nowrap}
-.stat strong{font-size:15px;margin:0;white-space:nowrap}
-.tabs{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 8px;margin:0 0 10px;overflow-x:auto}
-.tab{padding:7px 10px;font-size:11px;white-space:nowrap;min-height:32px}
-.section h3{font-size:15px;margin:7px 0}
-#newbill>.field{display:flex;align-items:center;gap:10px;margin:7px 0}
-#newbill>.field label{margin:0;white-space:nowrap;font-size:11px}
-#newbill>.field input{max-width:190px;padding:7px 9px}
-#newbill>.actions{margin:7px 0!important}
-#newbill>.actions button{padding:7px 10px;font-size:11px}
-#newbill h4{font-size:12px;margin:7px 0}
-.table-wrap{border-radius:8px}
-th,td{padding:7px 8px;font-size:11px}
-.notice{line-height:1.4}
-.topbar{min-height:62px;padding:8px 15px;gap:10px}
-.brand-lockup{min-width:unset;gap:8px}
-.brand-mark{width:34px;height:34px;font-size:19px}
-.brand{font-size:16px}
-.brand small{font-size:9px}
-.shop-contact{font-size:10px}
-.top-actions{gap:5px}
-.top-actions button{padding:7px 9px;font-size:11px;min-height:32px}
-.heading-actions{flex-wrap:nowrap}
-.heading-actions button{white-space:nowrap;padding:8px 10px;font-size:11px}
-.dashboard-stats{gap:8px}
-.dash-stat{min-height:86px;padding:11px 12px}
-.dash-stat strong{font-size:18px;margin:6px 0 2px}
-.dash-stat small{font-size:9px}
-.dash-stat i{width:28px;height:28px;font-size:17px;right:9px;top:9px}
-@media(max-width:1100px){
- .wrap{grid-template-columns:145px minmax(0,1fr);padding:10px;gap:9px}
- .layout{grid-template-columns:165px minmax(0,1fr);gap:8px}
- .shop-contact{display:none}
- #account>div:first-child{flex-wrap:wrap}
-}
-@media(max-width:760px){
- .wrap{display:block;padding:8px}
- .app-nav{position:static;min-height:0;display:flex;align-items:center;gap:4px;overflow-x:auto;margin-bottom:8px}
- .nav-caption,.nav-divider,.nav-shop-card,.backup-mini{display:none}
- .nav-link{width:auto;white-space:nowrap;padding:8px}
- .layout{display:block}
- .layout>aside{margin-bottom:8px}
- .customer-list{max-height:150px;grid-template-columns:repeat(2,minmax(0,1fr))}
- .dashboard-stats,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- #account>div:first-child>div:last-child{flex-wrap:wrap;justify-content:flex-start}
- .tabs{max-width:100%}
-}
-</style>
-
-<style id="reference-layout-v1">
-:root{
- --gs-navy:#123a5d;--gs-blue:#176b9b;--gs-blue2:#247eaf;--gs-green:#279b62;
- --gs-red:#c94b55;--gs-bg:#f1f5fa;--gs-line:#dce5ed;--gs-ink:#23384b;
-}
-body{background:#f1f5fa;color:var(--gs-ink);font-family:Inter,"Noto Sans Bengali","Segoe UI",Arial,sans-serif}
-.topbar{min-height:58px;padding:7px 18px;background:linear-gradient(105deg,#103653,#1a5b86);box-shadow:0 3px 14px #102c451c}
-.brand-mark{width:35px;height:35px;border-radius:11px;font-size:19px}
-.brand{font-size:17px;font-weight:800}.brand small{font-size:9px;margin-top:2px}
-.shop-contact{gap:2px;font-size:9px}
-.top-actions{gap:5px}
-.top-actions button{min-height:31px;padding:6px 9px;font-size:10px;border-radius:8px}
-.wrap{max-width:1700px;padding:14px 16px;grid-template-columns:150px minmax(0,1fr);gap:12px}
-.app-nav{top:70px;min-height:calc(100vh - 86px);padding:10px 8px!important;border-radius:13px}
-.nav-caption{font-size:9px;letter-spacing:1.2px;padding:6px 8px}
-.nav-link{padding:9px 9px;margin:2px 0;font-size:11px;gap:8px;border-radius:8px}
-.nav-link .icon{width:16px;height:16px;flex-basis:16px}
-.nav-divider{margin:8px 5px}
-.backup-mini{font-size:9px;padding:8px 7px;gap:6px}
-.nav-shop-card{margin:12px 2px 4px;padding:9px;border-radius:9px;gap:4px}
-.nav-shop-card b{font-size:10px}.nav-shop-card small,.nav-shop-card a{font-size:9px}
-.dashboard-view,.layout,.wrap>.notice{grid-column:2;min-width:0}
-.page-heading{margin:0 0 12px;align-items:center}
-.page-heading h1{font-size:22px;margin:1px 0 2px}
-.page-heading p{font-size:10px}
-.eyebrow{font-size:9px;letter-spacing:1.4px}
-.heading-actions{gap:6px;flex-wrap:nowrap}
-.heading-actions button{padding:8px 11px;min-height:33px;font-size:10px;border-radius:8px;white-space:nowrap}
-.dashboard-stats{gap:9px;margin:0 0 12px}
-.dash-stat{min-height:78px;padding:11px 13px;border-radius:11px;box-shadow:0 3px 12px #17365108}
-.dash-stat span{font-size:10px}
-.dash-stat strong{font-size:19px;margin:6px 0 1px}
-.dash-stat small{font-size:9px}
-.dash-stat i{width:29px;height:29px;right:10px;top:10px;border-radius:9px;font-size:17px}
-.dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(250px,.9fr);gap:12px}
-.dash-panel{padding:13px!important;border-radius:12px}
-.panel-heading{margin-bottom:8px}
-.panel-heading h3{font-size:14px}.panel-heading p{font-size:9px;margin-top:2px}
-.panel-heading button{font-size:10px;padding:7px 10px;min-height:30px}
-.activity-row{padding:8px 2px;min-height:48px}
-.activity-dot{width:29px;height:29px;border-radius:9px;font-size:13px}
-.activity-left{gap:9px}
-.activity-left button,.activity-left span{font-size:11px}
-.activity-left small{font-size:9px}
-.activity-amount{font-size:11px;white-space:nowrap}
-.welcome-strip{min-height:100%;padding:14px!important;display:flex;align-items:center;justify-content:center;gap:12px;background:#f7fbff;border-color:#dce8f1}
-.welcome-icon{width:36px;height:36px;min-width:36px;border-radius:10px;font-size:20px}
-.welcome-strip b{font-size:12px}.welcome-strip p{font-size:10px;line-height:1.5;margin:4px 0}
-.welcome-strip a{font-size:9px;white-space:nowrap}
-.panel{border-radius:12px}
-.layout{grid-template-columns:178px minmax(0,1fr);gap:11px}
-.layout>aside{padding:11px!important;border-radius:12px}
-.layout>aside h3{font-size:13px;margin:2px 0 8px}
-.layout>aside input{padding:8px 9px;font-size:10px}
-.customer-list{gap:5px;max-height:calc(100vh - 230px);margin-top:7px}
-.customer-item{padding:8px;border-radius:8px}
-.customer-item b{font-size:10px}.customer-item span{font-size:9px;margin-top:2px}
-.layout>main{padding:14px!important;border-radius:12px;min-width:0}
-#account>div:first-child{align-items:center!important;padding-bottom:10px;border-bottom:1px solid var(--gs-line)}
-#account>div:first-child>div:first-child{min-width:200px}
-#cname{font-size:21px!important;color:#263b4e}
-#cinfo,#cid{font-size:10px;line-height:1.45}
-#account>div:first-child>div:last-child{display:flex!important;align-items:center;gap:8px;text-align:right!important}
-#account>div:first-child>div:last-child>.muted{font-size:10px;white-space:nowrap}
-#dueTop{font-size:21px!important;white-space:nowrap}
-#account>div:first-child .actions{margin:0!important;gap:5px}
-#account>div:first-child .actions button{min-height:32px;padding:7px 10px;font-size:10px;white-space:nowrap;border-radius:8px}
-#sourceWarning{margin:8px 0;padding:7px 9px;font-size:9px;line-height:1.45;border-radius:8px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0 11px}
-.stat{padding:9px 10px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-.stat span{font-size:10px;white-space:nowrap}.stat strong{font-size:16px;margin:0;white-space:nowrap}.stats .stat.due{display:none}
-.tabs{display:flex;flex-wrap:nowrap;gap:5px;padding:0 0 8px;margin:0 0 9px;overflow-x:auto}
-.tab{min-height:32px;padding:7px 11px;border-radius:8px;font-size:10px;white-space:nowrap}
-.section h3{font-size:15px;margin:7px 0 9px}
-#newbill>.field{display:flex;align-items:center;gap:9px;margin:6px 0}
-#newbill>.field label{margin:0;white-space:nowrap;font-size:10px}
-#newbill>.field input{max-width:185px;padding:7px 9px;font-size:11px}
-#newbill>.actions{margin:7px 0!important}
-#newbill>.actions button{padding:7px 10px;min-height:31px;font-size:10px}
-#newbill h4{font-size:11px;margin:7px 0}
-th,td{padding:7px 8px;font-size:10px}
-.table-wrap{border-radius:8px}
-#payment .field label{font-size:10px}
-#payment input{padding:8px;font-size:11px}
-#history .actions button{min-height:30px;padding:7px 10px;font-size:10px}
-.notice{font-size:10px;line-height:1.5;border-radius:9px}
-footer{font-size:9px;text-align:center;padding:12px}
-button{border-radius:8px;transition:background .15s,box-shadow .15s,transform .15s}
-button:hover{transform:translateY(-1px)}
-.primary{background:linear-gradient(135deg,#176b9b,#12557f)}
-.success{background:linear-gradient(135deg,#2ca36a,#218354)}
-.danger{background:linear-gradient(135deg,#d85c61,#bd3d49)}
-.soft{background:#f7f9fc;border:1px solid #d9e3ec;color:#35536c}
-@media(max-width:1050px){
- .wrap{grid-template-columns:135px minmax(0,1fr);padding:10px;gap:8px}
- .layout{grid-template-columns:150px minmax(0,1fr);gap:8px}
- .shop-contact{display:none}
- .dashboard-grid{grid-template-columns:minmax(0,1.4fr) minmax(210px,.8fr)}
- #account>div:first-child{flex-wrap:wrap}
-}
-@media(max-width:760px){
- .topbar{flex-wrap:wrap;padding:8px 10px}.top-actions{width:100%;justify-content:flex-end}.wrap{display:block;padding:8px}
- .app-nav{position:static;min-height:0;display:flex;align-items:center;gap:3px;overflow-x:auto;margin-bottom:8px}
- .nav-caption,.nav-divider,.nav-shop-card,.backup-mini{display:none}
- .nav-link{width:auto;white-space:nowrap;padding:8px}
- .dashboard-stats,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .dashboard-grid,.layout{display:block}.dashboard-grid>.panel{margin-bottom:8px}
- .layout>aside{margin-bottom:8px}.customer-list{max-height:130px;grid-template-columns:repeat(2,minmax(0,1fr))}
- #account>div:first-child>div:last-child{flex-wrap:wrap;justify-content:flex-start}
- .tabs{max-width:100%}
-}
-</style>
-
-<style id="contrast-and-account-view-fix">
-:root{--gs-ink:#1d3042;--gs-muted:#526579;--gs-line:#d4dee8}
-body{color:#1d3042;background:#eef3f9}
-.muted,.page-heading p,.panel-heading p,.dash-stat small,.activity-left small{color:#526579!important}
-.soft{background:#f4f7fb!important;color:#23445e!important;border-color:#c8d6e3!important}
-.soft:hover{background:#e7f0f8!important;color:#123a5d!important}
-input,select,textarea{color:#1d3042!important;background:#fff!important;border:1px solid #c7d4e0!important}
-input::placeholder,textarea::placeholder{color:#687b8d!important;opacity:1}
-th{background:#e8eff6!important;color:#20394f!important}
-td{color:#253b4f}
-.notice{background:#fff8e5!important;color:#5d4816!important;border-color:#e8d79d!important}
-.backup-mini{background:#edf8f1!important;color:#17613e!important}
-.customer-item{color:#23394e!important;background:#f8fafc!important}
-.customer-item span{color:#526579!important}
-.customer-item.active{background:#eaf3fb!important;border-color:#2a78a6!important}
-.activity-row{border-color:#e1e8ef!important}
-.activity-amount{color:#1e684b!important}
-.activity-amount.pay{color:#167044!important}
-#customerWorkspace.account-open{grid-template-columns:minmax(0,1fr)!important}
-#customerWorkspace.account-open>aside{display:none!important}
-#customerWorkspace.account-open>main{width:100%;max-width:none}
-@media(max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-
-<style id="invoice-notes-style">
-.invoice-note-field{margin-top:12px;padding:10px 12px;border:1px solid #dbe4ed;border-radius:9px;background:#f8fafc}
-.invoice-note-field label{font-size:11px;font-weight:700;color:#29445b}
-.invoice-note-field textarea{width:100%;resize:vertical;min-height:48px;padding:8px 10px;border:1px solid #cbd7e2;border-radius:7px;background:#fff;color:#1d3042;font:inherit;font-size:12px}
-.invoice-note-preview{margin:5px 0 7px;padding:6px 8px;border-left:3px solid #2380a9;background:#f1f7fb;color:#344b5e;font-size:11px;white-space:pre-wrap}
-#printArea .statement-note{margin-top:3px;color:#526579;font-size:10px;white-space:pre-wrap}
-#printArea .statement-invoice-note{margin-top:9px;padding:8px 10px;border:1px solid #d7e2eb;border-left:3px solid #1687bd;background:#f6f9fc;color:#263f54;font-size:11px;white-space:pre-wrap}
-#draft input[type=text]{min-width:120px;padding:6px 7px;font-size:11px}
-#draft{min-width:820px}
-</style>
-
-<style id="customer-list-and-danger-icon-polish">
-#customerWorkspace:not(.account-open){
- grid-template-columns:minmax(330px,390px) minmax(0,1fr)!important;
- align-items:start;
-}
-#customerWorkspace:not(.account-open)>aside{
- width:100%;min-width:0;padding:20px;background:#fff;
-}
-#customerWorkspace:not(.account-open)>aside h3{
- font-size:18px;color:#173b59;margin:0 0 12px;
-}
-#customerWorkspace:not(.account-open)>aside #search{
- min-height:44px;font-size:13px;padding:11px 13px;
-}
-#customerWorkspace:not(.account-open) .customer-list{
- max-height:calc(100vh - 300px);min-height:180px;gap:10px;
-}
-.customer-item{
- display:block!important;width:100%;padding:14px 15px!important;
- text-align:left!important;border:1px solid #d9e4ed!important;
- border-radius:12px!important;background:linear-gradient(180deg,#fff,#f7fafc)!important;
- color:#1b344a!important;white-space:normal!important;
-}
-.customer-item:hover{border-color:#8eb6d0!important;background:#f5faff!important}
-.customer-item.active{border-color:#176da1!important;background:#eaf4fb!important;box-shadow:inset 4px 0 #ef8b36,0 3px 12px #1736510d!important}
-.customer-item .customer-card-top{
- display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
- margin:0 0 9px!important;
-}
-.customer-item .customer-card-top b{font-size:15px;font-weight:800;color:#173b59;line-height:1.35}
-.customer-item .customer-due{
- flex:0 0 auto;font-size:11px!important;font-weight:800;color:#a52c3a!important;
- background:#fff0f1;border-radius:7px;padding:4px 7px;margin:0!important;
-}
-.customer-item .customer-card-line{
- display:flex;gap:8px;align-items:baseline;margin-top:5px!important;
- font-size:12px!important;color:#243e54!important;
-}
-.customer-item .customer-card-label{
- flex:0 0 58px;font-size:10px!important;color:#718397!important;
- margin:0!important;font-weight:700;
-}
-.customer-item .customer-card-line strong,.customer-item .customer-card-address strong{
- font-size:12px;font-weight:650;color:#263e52;overflow-wrap:anywhere;
-}
-.customer-item .customer-card-address{
- display:flex;gap:8px;align-items:flex-start;margin-top:5px!important;
- font-size:12px!important;color:#263e52!important;
-}
-.customer-item .customer-card-address .customer-card-label{padding-top:1px}
-.danger-icon{
- display:inline-flex!important;align-items:center;justify-content:center;
- width:34px!important;min-width:34px;height:34px!important;padding:0!important;
- border:1px solid #c83b49!important;border-radius:8px!important;
- background:#c83b49!important;color:#fff!important;
- font-size:23px!important;font-weight:500!important;line-height:1!important;
- box-shadow:0 2px 5px #9d26351f!important;
-}
-.danger-icon:hover{background:#a92736!important;border-color:#a92736!important;filter:none!important}
-.danger-icon:focus-visible{outline:3px solid #f3aab1;outline-offset:2px}
-@media(max-width:900px){
- #customerWorkspace:not(.account-open){grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important}
-}
-@media(max-width:760px){
- #customerWorkspace:not(.account-open){grid-template-columns:1fr!important}
- #customerWorkspace:not(.account-open) .customer-list{max-height:45vh}
-}
-</style>
-
-<style id="payment-management-and-customer-overview">
-.payment-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.payment-history-amount{color:#167044;font-size:17px;white-space:nowrap}
-.payment-history-actions{align-items:center}
-.customer-overview{padding:8px 4px;min-height:520px}
-.customer-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:12px 8px 20px;border-bottom:1px solid #e2eaf1}
-.customer-overview-head h2{margin:5px 0;color:#173b59;font-size:25px}
-.customer-overview-head p{margin:0;color:#63788c;font-size:13px}
-.customer-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 4px}
-.overview-stat{padding:15px;border:1px solid #dce6ee;border-radius:12px;background:linear-gradient(145deg,#fff,#f6f9fc)}
-.overview-stat span{display:block;font-size:11px;color:#63788c}
-.overview-stat b{display:block;margin-top:7px;font-size:17px;color:#183b58;overflow-wrap:anywhere}
-.overview-stat.due{background:#fff8f8;border-color:#f0d9dc}
-.overview-stat.due b{color:#ad3340}
-.customer-overview-activity{margin:18px 4px;padding:16px;border:1px solid #dce6ee;border-radius:13px;background:#fff}
-.customer-overview-activity .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.customer-overview-activity .panel-heading h3{margin:0;color:#173b59}
-.customer-overview-activity .panel-heading p{margin:4px 0 0;color:#718397;font-size:11px}
-.customer-overview-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 7px!important;border:0!important;border-bottom:1px solid #edf1f5!important;border-radius:0!important;background:#fff!important;color:#243e54!important;text-align:left!important;box-shadow:none!important}
-.customer-overview-row:hover{background:#f6faff!important;transform:none!important;box-shadow:none!important}
-.overview-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#e9f4fb;color:#176da1;font-weight:800}
-.overview-activity-icon.pay{background:#eaf7ef;color:#16834b}
-.overview-activity-main{display:block;flex:1;min-width:0}
-.overview-activity-main b{display:block;color:#173b59;font-size:13px}
-.overview-activity-main small{display:block;color:#718397;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
-.customer-overview-row>strong{font-size:13px;color:#176da1;white-space:nowrap}
-.customer-overview-row>strong.pay{color:#16834b}
-.overview-no-activity{padding:25px 12px;text-align:center;color:#718397;font-size:12px}
-.customer-overview-tip{display:flex;gap:12px;align-items:flex-start;margin:18px 4px;padding:13px 15px;border:1px solid #d9e8f2;background:#f3f9fd;border-radius:11px;color:#36536c;font-size:12px}
-.customer-overview-tip b{white-space:nowrap;color:#17618e}
-@media(max-width:900px){.customer-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.customer-overview-head{flex-direction:column}.customer-overview-head h2{font-size:21px}.customer-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-overview-row{gap:8px}.customer-overview-row>strong{font-size:11px}}
+:root{--blue:#1479aa;--blue2:#075b8c;--ink:#172334;--muted:#687789;--line:#dce4ec;--bg:#f3f7fb;--green:#16a477;--red:#dc4b58;--shadow:0 8px 26px rgba(22,47,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"SolaimanLipi","Noto Sans Bengali","Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.topbar{height:86px;background:#fff;border:1px solid #e1e7ee;border-radius:20px;margin:8px 14px;display:flex;align-items:center;padding:0 28px;gap:24px;box-shadow:var(--shadow);position:sticky;top:8px;z-index:20}
+.brand{display:flex;align-items:center;gap:14px;min-width:330px;cursor:pointer}.brand-mark{width:54px;height:54px;color:#125b85}.brand-name{font:800 21px/1.1 "Segoe UI",sans-serif;letter-spacing:-.4px}.brand-sub{font-size:11px;color:#718096;margin-top:5px}
+.search-wrap{height:42px;max-width:470px;flex:1;margin:auto;position:relative}.search-wrap input{width:100%;height:100%;border:1px solid #b9cce0;border-radius:24px;padding:0 18px 0 42px;outline:none;box-shadow:0 0 0 3px #eef5ff}.search-wrap:before{content:"⌕";position:absolute;left:15px;top:3px;font-size:28px;color:#8292a5}
+.search-suggestions{display:none;position:absolute;top:48px;left:0;right:0;background:#fff;border:1px solid #d9e3ec;border-radius:13px;box-shadow:0 14px 34px rgba(20,45,70,.18);max-height:65vh;overflow:auto;z-index:60;padding:6px}
+.search-suggestions.show{display:block}
+.search-result{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:#fff;border-radius:8px;text-align:left;color:#24384b;border-bottom:1px solid #eef2f6}
+.search-result:hover,.search-result:focus{background:#edf6fc;outline:2px solid #c8e3f4}
+.search-result b{color:#126d99}.search-result small{display:block;color:#6c7b8b;margin-top:3px}.search-kind{font-size:11px;color:#64788b;white-space:nowrap}
+.report-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.report-controls .field{min-width:145px}.report-day{margin:14px 0 8px;font-weight:800;color:#1d4968}.report-description{color:#657589;font-size:12px;line-height:1.5}
+@media(max-width:560px){.search-suggestions{top:44px}}
+.top-actions{display:flex;align-items:center;gap:12px;color:#526174}.header-add{white-space:nowrap;padding:10px 13px;font-size:13px}.icon-btn{background:transparent;font-size:22px;color:#526174}.avatar{width:40px;height:40px;border-radius:50%;background:#e9f3fc;display:grid;place-items:center;font-weight:800;color:#155d8b}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;margin:28px 5px 20px}
+.sidebar{background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px 14px;min-height:calc(100vh - 130px);box-shadow:var(--shadow)}
+.side-label{font-size:13px;letter-spacing:1.6px;font-weight:800;color:#8a96a5;padding:0 12px 14px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:13px;padding:15px 14px;border-radius:14px;background:transparent;color:#536174;text-align:left;font-weight:700;margin:2px 0;font-size:16px}
+.nav-btn .ico{width:26px;text-align:center;font-size:20px}.nav-btn.active{background:linear-gradient(110deg,#1979a9,#087da9);color:#fff;box-shadow:0 8px 18px #1681ad30}
+.side-divider{border-top:1px solid #e4e9ef;margin:18px 8px 22px}.autosave{background:#effaf4;color:#19714f;border:1px solid #d2eee0;padding:13px;border-radius:13px;font-weight:700;margin-bottom:18px}.shop-card{background:#f0f8fd;border:1px solid #d9e8f2;border-radius:14px;padding:14px;color:#24516e;line-height:1.65}
+.main{min-width:0;background:linear-gradient(135deg,#f8fbff,#f4f8fc);border:1px solid #dbe4ec;border-radius:20px;min-height:calc(100vh - 130px);padding:20px 22px;overflow:hidden}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}.page-title{font-size:24px;font-weight:800}.muted{color:var(--muted);font-size:13px}.btn{padding:10px 15px;border-radius:9px;font-weight:700;background:#edf3f8;color:#34516b;border:1px solid #d5e0e9}.btn.primary{background:linear-gradient(120deg,#1aa77b,#078c8e);color:white;border:0}.btn.blue{background:#1d64d8;color:white}.btn.red{background:#fff0f1;color:#b83242;border:1px solid #f2c8cd}.btn.small{padding:6px 10px;font-size:12px}.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid #e0e7ee;border-radius:14px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{padding:18px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}.stat .label{font-size:13px;color:#748294}.stat .value{font-size:25px;font-weight:800;margin-top:8px}.stat .hint{font-size:12px;color:#8a96a5;margin-top:4px}
+.table-wrap{overflow:auto;border:1px solid #e5ebf1;border-radius:12px;background:white}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf1f5;font-size:14px}th{background:#f6f9fc;color:#627286;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}.link{color:#146e9d;font-weight:800;cursor:pointer}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#eaf7f1;color:#19815b;font-size:12px;font-weight:700}.pill.red{background:#fff0f1;color:#b83242}
+.customer-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.customer-avatar{width:62px;height:62px;border-radius:50%;background:#e7f2fc;color:#164e91;display:grid;place-items:center;font-size:24px;font-weight:800;border:1px solid #c9deef}.customer-name{font-size:26px;font-weight:800}.due-box{margin-left:auto;background:#fff5f5;border:1px solid #f2c7cb;border-radius:12px;padding:10px 16px;color:#a52b3a}.due-box b{font-size:25px;display:block}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:12px 0 16px;flex-wrap:wrap}.tab{background:transparent;padding:10px 14px;color:#687789;font-weight:700;border-bottom:3px solid transparent}.tab.active{color:#116e9c;border-color:#1479aa}
+.ledger-timeline{display:flex;flex-direction:column;gap:10px}.ledger-timeline .invoice-card{margin-bottom:0}.invoice-card{border:1px solid #e1e8ee;border-radius:12px;background:#fff;margin-bottom:12px;overflow:hidden}.invoice-head{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:#f4f9fd;font-weight:800}.invoice-body{padding:12px 14px}.item-lines{font-size:13px;color:#4e5d6d;line-height:1.7}.summary{display:flex;justify-content:flex-end;gap:28px;padding:12px 4px 0;border-top:1px dashed #d9e1e8;margin-top:10px}.summary strong{font-size:16px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:13px;font-weight:700;color:#59697b}.field input,.field textarea,.field select{width:100%;border:1px solid #d3dde6;border-radius:8px;padding:10px 11px;background:#fff;outline:none}.field input:focus,.field textarea:focus{border-color:#5a9dc4;box-shadow:0 0 0 3px #eaf5fb}
+.modal{position:fixed;inset:0;background:#0c20384d;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;padding:22px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #10263b40}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0;color:#155f8c}.empty{text-align:center;color:#8290a0;padding:35px}
+#toast{position:fixed;right:22px;bottom:22px;background:#173c52;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:100;box-shadow:var(--shadow)}
+@media(max-width:900px){.header-add{font-size:11px;padding:8px}.layout{grid-template-columns:1fr;margin:14px}.sidebar{min-height:0;padding:12px;display:flex;overflow:auto;gap:5px}.side-label,.side-divider,.autosave,.shop-card{display:none}.nav-btn{min-width:max-content;width:auto;padding:10px}.topbar{padding:0 14px}.brand{min-width:auto}.brand-name{font-size:15px}.brand-sub{display:none}.search-wrap{max-width:none}.stats{grid-template-columns:repeat(2,1fr)}.main{padding:15px}}
+@media(max-width:560px){.topbar{height:auto;min-height:76px;gap:10px;flex-wrap:wrap}.brand-mark{width:38px;height:38px}.brand-name{font-size:13px}.search-wrap{order:3;flex-basis:100%;margin:0 0 8px}.top-actions{margin-left:auto}.layout{margin:10px 5px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.customer-name{font-size:20px}.due-box{margin-left:0}}
+@media print{.topbar,.sidebar,.no-print,.modal,#toast{display:none!important}.layout{display:block;margin:0}.main{border:0;padding:0;background:white}.invoice-print{display:block!important}}
 </style>
 </head>
-<body><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-<symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></symbol>
-<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-<symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="13" y="8" width="3" height="10" rx="1"/><rect x="19" y="4" width="3" height="14" rx="1"/></symbol>
-<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.4-2.3.8a7 7 0 0 0-2.6-1.5L13.7 2h-3.4l-.4 2.9a7 7 0 0 0-2.6 1.5L5 5.6 3 9l2 1.5a7 7 0 0 0 0 3L3 15l2 3.4 2.3-.8a7 7 0 0 0 2.6 1.5l.4 2.9h3.4l.4-2.9a7 7 0 0 0 2.6-1.5l2.3.8 2-3.4Z"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 3h16v18l-3-2-3 2-2-2-3 2-2-2-3 2V3Z"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
-<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h15a3 3 0 0 1 3 3v2h-5a2 2 0 0 1 0-4h5"/></symbol>
-<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
-<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
-<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
-</svg>
-<header class="topbar"><div class="brand-lockup"><div class="brand-mark">G</div><div class="brand">Global Shop BD 24 <small>Customer Ledger Pro · স্মার্ট কাস্টমার হিসাব ও বকেয়া ব্যবস্থাপনা</small></div></div><div class="shop-contact"><span id="connectionStatus">● Online / Local</span><span>☎ 01726355118</span><a href="https://globalshopbd24.com/" target="_blank" rel="noopener">globalshopbd24.com</a></div><div class="actions top-actions"><button class="soft" onclick="openCustomerModal()"><svg class="icon"><use href="#i-plus"/></svg> Customers</button><button class="soft" onclick="chooseBackupFolder()" title="লোকাল ব্যাকআপ ফোল্ডার সেট করুন"><svg class="icon"><use href="#i-box"/></svg> Folder</button><button class="soft" onclick="backup()" title="JSON ব্যাকআপ ডাউনলোড"><svg class="icon"><use href="#i-download"/></svg> ব্যাকআপ</button><button class="soft" onclick="document.getElementById('restore').click()" title="JSON ব্যাকআপ থেকে ডেটা ফিরিয়ে আনুন"><svg class="icon"><use href="#i-upload"/></svg> রিস্টোর</button><input id="restore" type="file" accept=".json" class="hidden" onchange="restoreBackupFile(event)"></div></header>
-<div class="wrap">
-<nav class="app-nav panel">
-<div class="nav-caption">MAIN MENU</div>
-<button class="nav-link active" id="nav-dashboard" onclick="navView('dashboard')"><svg class="icon"><use href="#i-dashboard"/></svg> Dashboard</button>
-<button class="nav-link" id="nav-customers" onclick="navView('customers')"><svg class="icon"><use href="#i-users"/></svg> Customers</button>
-<button class="nav-link" id="nav-products" onclick="navView('products')"><svg class="icon"><use href="#i-box"/></svg> Products</button>
-<button class="nav-link" id="nav-reports" onclick="navView('reports')"><svg class="icon"><use href="#i-chart"/></svg> Reports</button>
-<button class="nav-link" id="nav-settings" onclick="navView('settings')"><svg class="icon"><use href="#i-settings"/></svg> Shop</button>
-<div class="nav-divider"></div><div class="nav-caption">DATA SAFETY</div><div class="backup-mini" id="backupStatus"><span class="backup-dot"></span><span>লোকাল অটো-ব্যাকআপ</span></div>
-<div class="nav-shop-card"><b>Global Shop BD 24</b><small>Customer Ledger Pro</small><a href="https://globalshopbd24.com/" target="_blank" rel="noopener">ওয়েবসাইট ভিজিট করুন ↗</a></div></nav>
-<section id="dashboardView" class="dashboard-view">
-<div class="page-heading"><div><div class="eyebrow">OVERVIEW</div><h1>ড্যাশবোর্ড</h1><p>আপনার ব্যবসার বিক্রয়, কাস্টমার ও বকেয়া হিসাব এক নজরে</p></div><div class="heading-actions"><button class="primary" onclick="openCustomerModal()">＋ Add Customer</button><button class="success" onclick="navView('customers');tab('newbill',document.querySelector('.tab'))">＋ New Sale</button></div></div>
-<div class="dashboard-stats"><div class="dash-stat"><span>মোট কাস্টমার</span><strong id="dashCustomers">০</strong><small>নিবন্ধিত কাস্টমার</small><i>♙</i></div><div class="dash-stat"><span>আজকের বিক্রয়</span><strong id="dashSales">৳০.০০</strong><small>আজকের চালানসমূহ</small><i>৳</i></div><div class="dash-stat due-card"><span>মোট বকেয়া</span><strong id="dashDue">৳০.০০</strong><small>সব কাস্টমারের অবশিষ্ট</small><i>◷</i></div><div class="dash-stat"><span>মোট আদায়</span><strong id="dashPaid">৳০.০০</strong><small>Paid</small><i>✓</i></div></div>
-<div class="dashboard-grid"><div class="panel dash-panel"><div class="panel-heading"><div><h3>Recent Activity</h3><p>Latest sales & payments</p></div><button class="soft" onclick="navView('reports')">All Reports</button></div><div id="dashRecent"></div></div>
-<div class="panel welcome-strip"><div class="welcome-icon">G</div><div><b>Global Shop BD 24</b><p>Customer accounts, sales, payments and PDF statements in one place.</p></div><a href="https://globalshopbd24.com/" target="_blank" rel="noopener">globalshopbd24.com ↗</a></div></section>
-<section id="reportsView" class="dashboard-view view-hidden"><div class="page-heading"><div><div class="eyebrow">BUSINESS REPORTS</div><h1>ব্যবসার রিপোর্ট</h1><p>সব কাস্টমারের বিক্রয়, জমা ও বকেয়ার সারসংক্ষেপ</p></div><button class="soft" onclick="navView('dashboard')">← ড্যাশবোর্ডে ফিরুন</button></div>
-<div class="dashboard-stats"><div class="dash-stat"><span>মোট বিক্রয়</span><strong id="reportSales">৳০.০০</strong></div><div class="dash-stat"><span>মোট জমা</span><strong id="reportPaid">৳০.০০</strong></div><div class="dash-stat due-card"><span>মোট বকেয়া</span><strong id="reportDue">৳০.০০</strong></div><div class="dash-stat"><span>Bills</span><strong id="reportInvoices">০</strong></div></div>
-<div class="panel dash-panel"><div class="panel-heading"><div><h3>কাস্টমারভিত্তিক হিসাব</h3><p>প্রতিটি কাস্টমারের মোট বিক্রয়, জমা ও বকেয়া</p></div></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>কাস্টমারের নাম</th><th>মোবাইল</th><th class="num">মোট বিক্রয়</th><th class="num">মোট জমা</th><th class="num">বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
-<div class="layout" id="customerWorkspace">
-<aside class="panel"><h3>Customers</h3><input id="search" placeholder="Search name / ID / phone" oninput="renderCustomers()"><div id="customers" class="customer-list"></div></aside>
-<main class="panel"><div id="empty" class="customer-overview">
- <div class="customer-overview-head"><div><div class="eyebrow">CUSTOMER CENTRE</div><h2>কাস্টমার ম্যানেজমেন্ট</h2><p>বাম পাশের তালিকা থেকে কাস্টমার নির্বাচন করুন অথবা নতুন কাস্টমার যুক্ত করুন।</p></div><button class="primary" onclick="openCustomerModal(false)">＋ নতুন কাস্টমার</button></div>
- <div class="customer-overview-stats" id="customerOverviewStats"></div>
- <div class="customer-overview-activity"><div class="panel-heading"><div><h3>সাম্প্রতিক লেনদেন</h3><p>সর্বশেষ বিক্রয় ও টাকা জমার কার্যক্রম</p></div><span class="eyebrow">LATEST ACTIVITY</span></div><div id="customerRecentActivity"></div></div>
- <div class="customer-overview-tip"><b>দ্রুত ব্যবহার</b><span>কাস্টমারের নাম, মোবাইল বা ঠিকানা দিয়ে বাম পাশের সার্চ বক্সে খুঁজুন। কোনো লেনদেনে ক্লিক করলে সংশ্লিষ্ট কাস্টমারের অ্যাকাউন্ট খুলবে।</span></div>
+<body>
+<header class="topbar">
+ <div class="brand" role="button" tabindex="0" title="Dashboard-এ ফিরুন" onclick="go('dashboard')" onkeydown="if(event.key==='Enter'||event.key===' ')go('dashboard')"><svg class="brand-mark"  viewBox="0 0 64 64" fill="none"><path d="M8 29 32 8l24 21M15 26v27h34V26M25 53V36h14v17M22 25h5v6h-5zM37 25h5v6h-5z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M5 57h54" stroke="#1592b5" stroke-width="3"/></svg><div><div class="brand-name">GLOBAL SHOP BD 24</div><div class="brand-sub">CUSTOMER LEDGER PRO</div></div></div>
+ <div class="search-wrap"><input id="globalSearch" autocomplete="off" placeholder="গ্রাহক, চালান, তারিখ বা পণ্য খুঁজুন..." oninput="globalSearch(this.value)" onkeydown="globalSearchKey(event)"><div id="searchSuggestions" class="search-suggestions"></div></div>
+ <div class="top-actions"><button class="btn primary header-add" onclick="customerForm()">＋ নতুন কাস্টমার যুক্ত করুন</button><button class="icon-btn" onclick="openBackup()" title="সেটিংস ও ব্যাকআপ">⚙</button><div class="avatar" title="Global Shop BD 24">GS</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="side-label">MAIN MENU</div>
+ <button class="nav-btn" data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span>Dashboard</button>
+ <button class="nav-btn active" data-page="customers" onclick="go('customers')"><span class="ico">♧</span>Customers</button>
+ <button class="nav-btn" data-page="products" onclick="go('products')"><span class="ico">⬡</span>Products</button>
+ <button class="nav-btn" data-page="reports" onclick="go('reports')"><span class="ico">▥</span>Reports</button>
+ <button class="nav-btn" data-page="shop" onclick="go('shop')"><span class="ico">⚙</span>Shop</button>
+ <div class="side-divider"></div><div class="side-label">DATA SAFETY</div>
+ <div class="autosave">🟢 Auto-save ON</div><div class="shop-card"><b>Global Shop BD 24</b><br><span class="muted">Customer Ledger Pro</span><br><a href="https://agroshopbd.com" target="_blank" style="color:#247d9b">ওয়েবসাইট ভিজিট করুন ↗</a></div>
+</aside>
+<main class="main" id="main"></main>
 </div>
-<div id="account" class="hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 id="cname" style="margin:0 0 5px"></h2><div id="cinfo" class="muted"></div><div id="cid" class="muted"></div></div><div style="text-align:right"><div class="muted">Due</div><strong id="dueTop" style="font-size:25px;color:#b42332"></strong><div class="actions" style="justify-content:flex-end;margin-top:7px"><button class="primary" onclick="tab('newbill',document.querySelector('.tab'))">＋ নতুন চালান</button><button class="soft" onclick="editCustomer()" title="কাস্টমারের তথ্য সম্পাদনা"><svg class="icon"><use href="#i-settings"/></svg> Edit</button><button class="soft" onclick="openCatalog()" title="এই কাস্টমারের পণ্য ও মূল্য"><svg class="icon"><use href="#i-box"/></svg> Prices</button></div></div></div>
-<div class="notice" id="sourceWarning">PDF যাচাই নোট: ০৫/১১/২০২৬ তারিখের চালানে পণ্যের লাইনভিত্তিক যোগফল ১৫,৪২০ টাকা, কিন্তু PDF-এ চালানের সর্বমোট ১৫,৩৫০ টাকা লেখা আছে। সফটওয়্যার ভুল এড়াতে প্রতিটি পণ্যের পরিমাণ × একক দাম থেকে ১৫,৪২০ টাকা গণনা করছে। পার্থক্য: ৭০ টাকা।</div><div class="stats"><div class="stat"><span>Sales</span><strong id="sales"></strong></div><div class="stat"><span>Paid</span><strong id="paid"></strong></div><div class="stat due"><span>Due</span><strong id="due"></strong></div><div class="stat"><span>Bills</span><strong id="invoices"></strong></div></div>
-<div class="tabs"><button class="tab active" onclick="tab('newbill',this)"><svg class="icon"><use href="#i-receipt"/></svg> Invoice</button><button class="tab" onclick="tab('payment',this)"><svg class="icon"><use href="#i-wallet"/></svg> Payment</button><button class="tab" onclick="tab('history',this)"><svg class="icon"><use href="#i-history"/></svg> History</button></div>
-<section id="newbill" class="section active"><h3>New Invoice</h3><div class="field"><label>Date</label><input id="billDate" type="date"></div><div class="actions" style="margin:12px 0"><button class="primary" onclick="openBulkPicker()">☑ Add Items</button></div><h4>Selected Items</h4><div class="table-wrap"><table><thead><tr><th>ক্রম</th><th>পণ্যের বিবরণ</th><th class="num">পরিমাণ</th><th class="num">একক দাম</th><th class="num">মোট</th><th>Product Note</th><th>অ্যাকশন</th></tr></thead><tbody id="draft"></tbody><tfoot><tr class="totalrow"><td colspan="4" class="num">Total</td><td class="num" id="draftTotal"></td><td></td><td></td></tr></tfoot></table></div><div class="field invoice-note-field"><label>Invoice Note (ঐচ্ছিক)</label><textarea id="invoiceNote" rows="2" maxlength="600" placeholder="এই চালান সম্পর্কে বিশেষ মন্তব্য বা নির্দেশনা লিখুন..."></textarea></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="soft" onclick="clearDraft()">Clear</button><button class="soft" onclick="cancelInvoiceEdit()">Cancel Edit</button><button class="success" onclick="saveBill()">Save Invoice</button></div></section>
-<section id="payment" class="section"><h3>Add Payment</h3><div class="grid2"><div class="field"><label>তারিখ</label><input type="date" id="payDate"></div><div class="field"><label>জমার পরিমাণ (৳)</label><input type="number" id="payAmount" min=".01" step=".01"></div></div><div class="field"><label>নোট (ঐচ্ছিক)</label><input id="payNote" placeholder="নগদ / ব্যাংক / বিকাশ"></div><button class="success" onclick="savePayment()">Save Payment</button></section>
-<section id="history" class="section"><div class="actions" style="justify-content:space-between;align-items:center"><h3>Account History</h3><div class="actions"><button class="success" onclick="downloadPDF()">⬇ Download PDF</button><button class="primary" onclick="makePDF()"><svg class="icon"><use href="#i-printer"/></svg> Print</button></div></div><div id="historyContent"></div></section>
-</div></main></div>
-<div class="notice">মূল্য নিরাপত্তা: প্রতিটি কাস্টমারের নিজস্ব পণ্য তালিকা ও দাম আলাদা। অন্য কাস্টমারের পণ্য/দাম এখানে দেখা বা ব্যবহার করা যাবে না। চালানের সময়কার একক দাম ঐতিহাসিকভাবে সংরক্ষিত থাকে। ব্রাউজারে IndexedDB অটো-ব্যাকআপ থাকে; অন্য ডিভাইসে নেওয়ার জন্য JSON ব্যাকআপ ডাউনলোড করুন।</div></div><footer>© Global Shop BD 24 · Customer Ledger Pro · 01726355118 · globalshopbd24.com<br>লোকাল ব্রাউজার ডেটা + IndexedDB অটো-ব্যাকআপ · নিয়মিত JSON ফাইলও ডাউনলোড করুন</footer>
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h3 id="modalTitle"></h3><button class="soft" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div><div id="printArea"></div><div class="modal-bg" id="bulkBg" onclick="if(event.target===this)closeBulkPicker()"><div class="modal" style="width:min(950px,100%)"><div class="modalhead"><h3>এই কাস্টমারের পণ্য নির্বাচন</h3><button class="soft" onclick="closeBulkPicker()">✕ বন্ধ</button></div><div class="notice">শুধু বর্তমান কাস্টমারের নিজস্ব পণ্য ও দাম দেখানো হচ্ছে। প্রয়োজনীয় পণ্যে টিক দিন এবং পরিমাণ লিখুন।</div><input id="bulkSearch" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." oninput="renderBulkRows()" style="margin-bottom:10px"><div class="actions" style="margin-bottom:10px"><button class="soft" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="soft" onclick="bulkSelectAll(false)">সব বাদ</button></div><div id="bulkRows"></div><div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="success" onclick="addBulkToDraft()"><svg class="icon"><use href="#i-check"/></svg> Add Items</button></div></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">তথ্য</h3><button class="btn red" onclick="closeModal()">✕ বন্ধ</button></div><div id="modalBody"></div></div></div>
+<div id="toast"></div>
 <script>
-const KEY='customer_ledger_customer_price_v2';let db=load(),current='C-00001',draft=[],editingInvoiceId=null;
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.customers)return x}catch(e){}return seedData()}
-const AUTO_DB='GlobalShopBD24_AutoBackup';
+const STORE='gsbd_customer_ledger_v7';
+const AUTO_DB='gsbd_customer_ledger_auto_backup_v1';
 let backupDirectoryHandle=null;
-function openAutoDb(){
+const OLD={history:'gsbd_invoice_history',seq:'gsbd_seq_number',raw:'gsbd_raw_text',auto:'gsbd_auto_backup_interval',last:'gsbd_last_backup_time',risk:'gsbd_risk_customers'};
+let db={customers:[],nextCustomer:1,legacy:{history:[],sequence:'1035',riskCustomers:[],autoBackupInterval:'0',lastBackupTime:0}};
+let currentPage='customers', currentCustomerId=null, detailTab='invoices', searchText='';
+const $=id=>document.getElementById(id);
+// Stored amounts use poisha: 100 poisha = 1 taka (same as V5 backup format).
+const money=n=>'৳'+(Number(n||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const takaToPoisha=n=>Math.round((Number(n)||0)*100);
+const poishaToTaka=n=>(Number(n)||0)/100;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function save(){localStorage.setItem(STORE,JSON.stringify(db));autoBackupLocal().catch(()=>{});}
+function load(){
+ try{let x=JSON.parse(localStorage.getItem(STORE)||'null');if(x&&Array.isArray(x.customers)){db={...db,...x};}}
+ catch(e){}
+ // Keep original invoice-generator history/risk data on the same browser profile.
+ try{if(localStorage.getItem(OLD.history)!==null)db.legacy.history=JSON.parse(localStorage.getItem(OLD.history)||'[]')}catch(e){}
+ try{if(localStorage.getItem(OLD.seq)!==null)db.legacy.sequence=localStorage.getItem(OLD.seq);if(localStorage.getItem(OLD.risk)!==null)db.legacy.riskCustomers=JSON.parse(localStorage.getItem(OLD.risk)||'[]');if(localStorage.getItem(OLD.auto)!==null)db.legacy.autoBackupInterval=localStorage.getItem(OLD.auto);if(localStorage.getItem(OLD.last)!==null)db.legacy.lastBackupTime=localStorage.getItem(OLD.last)}catch(e){}
+ save();
+}
+async function openAutoDb(){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(AUTO_DB,2);
-  req.onupgradeneeded=()=>{
-   const d=req.result;
-   if(!d.objectStoreNames.contains('snapshots'))d.createObjectStore('snapshots',{keyPath:'id',autoIncrement:true});
-   if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'});
-  };
+  if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return}
+  const req=indexedDB.open(AUTO_DB,1);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('snapshots'))d.createObjectStore('snapshots',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'})};
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
  });
 }
-function save(){
- const payload=JSON.stringify(db);
- localStorage.setItem(KEY,payload);
- autoBackupLocal(payload);
- if(backupDirectoryHandle)writeFolderBackup(payload).catch(()=>setBackupStatus(false));
-}
-async function autoBackupLocal(payload){
- try{
-  const d=await openAutoDb();
-  await new Promise((resolve,reject)=>{
-   const tx=d.transaction('snapshots','readwrite');
-   tx.objectStore('snapshots').add({createdAt:new Date().toISOString(),data:payload});
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-  });
-  const rows=await new Promise((resolve,reject)=>{
-   const r=d.transaction('snapshots','readonly').objectStore('snapshots').getAll();
-   r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);
-  });
-  if(rows.length>30){
-   const tx=d.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
-   rows.slice(0,rows.length-30).forEach(x=>store.delete(x.id));
-  }
-  setBackupStatus(true);
- }catch(e){setBackupStatus(false)}
+async function autoBackupLocal(){
+ const payload=JSON.stringify(db),d=await openAutoDb();
+ await new Promise((resolve,reject)=>{const tx=d.transaction('snapshots','readwrite');tx.objectStore('snapshots').add({createdAt:new Date().toISOString(),data:payload});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+ const rows=await new Promise((resolve,reject)=>{const r=d.transaction('snapshots','readonly').objectStore('snapshots').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});
+ if(rows.length>30){const tx=d.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');rows.slice(0,rows.length-30).forEach(x=>store.delete(x.id))}
+ if(backupDirectoryHandle)await writeFolderBackup(payload);
 }
 async function chooseBackupFolder(){
- if(!window.showDirectoryPicker){
-  alert('এই ব্রাউজারে সরাসরি ফোল্ডার ব্যাকআপ সমর্থিত নয়। Chrome বা Edge-এর আপডেটেড ডেস্কটপ সংস্করণ ব্যবহার করুন। JSON Backup বিকল্পটি ব্যবহার করতে পারবেন।');
-  return;
- }
+ if(!window.showDirectoryPicker){alert('এই ব্রাউজারে ফোল্ডার অটো-ব্যাকআপ সমর্থিত নয়। Chrome বা Edge-এর ডেস্কটপ সংস্করণ ব্যবহার করুন। JSON Backup Download বিকল্পটি চালু থাকবে।');return}
  try{
   const parent=await window.showDirectoryPicker({mode:'readwrite'});
   backupDirectoryHandle=await parent.getDirectoryHandle('GlobalShopBD24-Backup',{create:true});
   const d=await openAutoDb();
-  const tx=d.transaction('settings','readwrite');
-  tx.objectStore('settings').put({key:'backupFolder',handle:backupDirectoryHandle});
-  tx.oncomplete=async()=>{
-   await writeFolderBackup(JSON.stringify(db));
-   setBackupStatus(true);
-   alert('লোকাল ব্যাকআপ ফোল্ডার সেট হয়েছে। এখন প্রতিবার তথ্য সংরক্ষণ হলে এই ফোল্ডারেও ব্যাকআপ আপডেট হবে।');
-  };
- }catch(e){if(e.name!=='AbortError')alert('ফোল্ডার সেট করা যায়নি। অনুমতি দিয়ে আবার চেষ্টা করুন।')}
+  await new Promise((resolve,reject)=>{const tx=d.transaction('settings','readwrite');tx.objectStore('settings').put({key:'backupFolder',handle:backupDirectoryHandle});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+  await writeFolderBackup(JSON.stringify(db));
+  toast('অটো ব্যাকআপ ফোল্ডার সংযুক্ত হয়েছে');
+ }catch(e){if(e.name!=='AbortError')alert('ফোল্ডার সেট করা যায়নি: '+(e.message||''))}
 }
 async function writeFolderBackup(payload){
  if(!backupDirectoryHandle)return;
- const permission=await backupDirectoryHandle.queryPermission({mode:'readwrite'});
- if(permission!=='granted'){
-  const granted=await backupDirectoryHandle.requestPermission({mode:'readwrite'});
-  if(granted!=='granted')throw new Error('Folder permission denied');
- }
+ let permission=await backupDirectoryHandle.queryPermission({mode:'readwrite'});
+ if(permission!=='granted')permission=await backupDirectoryHandle.requestPermission({mode:'readwrite'});
+ if(permission!=='granted')throw new Error('ফোল্ডারের অনুমতি পাওয়া যায়নি');
  const file=await backupDirectoryHandle.getFileHandle('GlobalShopBD24-Latest-Backup.json',{create:true});
- const writer=await file.createWritable();
- await writer.write(payload);await writer.close();
+ const writer=await file.createWritable();await writer.write(payload);await writer.close();
 }
 async function restoreFolderHandle(){
  try{
-  const d=await openAutoDb();
-  const r=d.transaction('settings','readonly').objectStore('settings').get('backupFolder');
-  r.onsuccess=async()=>{
-   if(r.result?.handle){
-    backupDirectoryHandle=r.result.handle;
-    const p=await backupDirectoryHandle.queryPermission({mode:'readwrite'});
-    if(p==='granted')setBackupStatus(true);
-   }
-  };
+  const d=await openAutoDb(),r=d.transaction('settings','readonly').objectStore('settings').get('backupFolder');
+  r.onsuccess=async()=>{if(r.result?.handle){backupDirectoryHandle=r.result.handle;const p=await backupDirectoryHandle.queryPermission({mode:'readwrite'});if(p==='granted')toast('অটো ব্যাকআপ ফোল্ডার সংযুক্ত আছে')}};
  }catch(e){}
 }
-function setBackupStatus(ok){
- const el=document.getElementById('backupStatus');if(!el)return;
- el.classList.toggle('error',!ok);
- el.innerHTML='<span class="backup-dot"></span><span>'+(ok?'Auto-save ON':'Backup check')+'</span>';
-}
-function autoBackupOnStartup(){
- try{const payload=localStorage.getItem(KEY);if(payload)autoBackupLocal(payload);restoreFolderHandle()}catch(e){setBackupStatus(false)}
-}
-function paisa(v){let n=Number(v);if(!Number.isFinite(n)||n<0)throw Error('সঠিক দাম লিখুন');return Math.round(n*100)}
-function money(n){return '৳'+(n/100).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function dateNow(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function bd(s){if(!s)return 'তারিখ উল্লেখ নেই';let [y,m,d]=s.split('-');return d+'/'+m+'/'+y}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function seedData(){
- let c={id:'C-00001',name:'Amanullah',phone:'01711601525',address:'যশোর',catalog:[],invoices:[],payments:[]};
- let catalog={};
- function prod(name,price){let k=name.trim();if(!catalog[k]){let p={id:'AP'+Object.keys(catalog).length+1,name:k,price:Math.round(price*100),active:true};catalog[k]=p;c.catalog.push(p)}else{catalog[k].price=Math.round(price*100)}return catalog[k].id}
- function inv(date,rows){let items=rows.map(([n,q,p])=>({productId:prod(n,p),nameAtSale:n,qty:q,unit:Math.round(p*100)}));c.invoices.push({id:'INV-'+String(c.invoices.length+1).padStart(6,'0'),date,items,total:items.reduce((s,x)=>s+x.qty*x.unit,0)})}
- inv('2026-10-30',[
- ['২০ মিলি ফ্রান্সের সিরিঞ্জ',5,350],['২০ মিলি PTX সিরিঞ্জ',5,230],['ফিডার পট',3,280],['৩০ মিলি PTX সিরিঞ্জ',2,300],['৫০ মিলি PTX সিরিঞ্জ',2,350],['মুখারী',4,480],['গলার বেল্ট',4,250],['১০ মিলি সুই (১০ পিসের বক্স)',5,75]
- ]);
- inv('2026-11-05',[
- ['বাটারফ্লাই (Butterfly)',100,9],['বড় নোজেল',10,100],['ছোট নোজেল',10,80],['পিওর স্টিল দড়ির রিং',5,130],['৩০ মিলি PTX সিরিঞ্জ',1,300],['৫০ মিলি PTX সিরিঞ্জ',1,350],['২০ মিলি PTX সিরিঞ্জ',10,230],['১০ মিলি PTX সিরিঞ্জ',3,270],['চায়না টোকার ক্যানোলা',2,300],['১০০ মিলি সিরিঞ্জ',1,300],['২০ মিলি ফ্রান্সের সিরিঞ্জ',7,350],['চায়নার ছোট টোকার ক্যানোলা',2,300],['মুখারী',5,480],['ওজন মাপার টেপ',3,130],['Snap Hook (স্ন্যাপ হুক)',4,130],['১৫০ মিলি সিরিঞ্জ',3,350]
- ]);
- inv('2026-11-22',[
- ['১৫০ মিলি সিরিঞ্জ',4,350],['বাটারফ্লাই (Butterfly)',100,9],['মেডিসিন খাওয়ানোর পট',4,85],['এসএস রিং ছোট',5,100],['এসএস রিং বড়',10,125],['সাদা রাউন্ড নিপল',10,70],['১০ পিস নিডেল বক্স',4,75],['আপডেট মডেল হুক',5,200],['আপডেট স্পোক ক্লাম',1,550],['১২ পিস সুই বক্স',2,115],['গলার বেল্ট',3,250],['১০ মিলি PTX সিরিঞ্জ',3,270],['৫০ মিলি PTX সিরিঞ্জ',2,350],['Anti Lick Lock',2,850]
- ]);
- inv('2026-11-24',[
- ['ছাগলের বেল্ট',6,150],['ফিডার পট',20,280],['ছাগলের নিপল',100,25],['চায়নার টোকার ক্যানোলা',3,150],['ছোট নোজেল',10,80],['বড় নোজেল',5,100],['Digital Water Meter',2,120],['Thaw Monitor (33 to 37)',5,150]
- ]);
- inv('2026-12-01',[
- ['Anti Lick Lock',5,850],['গলার বেল্ট',15,250],['Digital waterproof thermometer',10,150]
- ]);
- inv('2026-12-01',[
- ['২০ মিলি ফ্রান্সের সিরিঞ্জ',8,350],['গলার বেল্ট',1,250]
- ]);
- c.payments=[{date:null,amount:1000000,note:'পূর্বের জমা (PDF-এ তারিখ উল্লেখ নেই)'},{date:'2026-11-22',amount:1200000,note:''},{date:'2026-11-24',amount:500000,note:''},{date:'2026-11-27',amount:1000000,note:''}];
- return {customers:[c],nextCustomer:2}
-}
-function cust(){return db.customers.find(c=>c.id===current)}
-function totals(c){let s=c.invoices.reduce((a,i)=>a+i.total,0),p=c.payments.reduce((a,x)=>a+x.amount,0);return {s,p,d:s-p}}
-
-function allTotals(){return db.customers.reduce((a,c)=>{let t=totals(c);a.sales+=t.s;a.paid+=t.p;a.due+=t.d;a.invoices+=c.invoices.length;return a},{sales:0,paid:0,due:0,invoices:0})}
-function renderDashboard(){
- const t=allTotals(),today=dateNow();
- const todaySales=db.customers.reduce((a,c)=>a+c.invoices.filter(v=>v.date===today).reduce((x,v)=>x+v.total,0),0);
- document.getElementById('dashCustomers').textContent=db.customers.length.toLocaleString('en-BD');
- document.getElementById('dashSales').textContent=money(todaySales);
- document.getElementById('dashDue').textContent=money(t.due);
- document.getElementById('dashPaid').textContent=money(t.paid);
- const recent=[];
- db.customers.forEach(c=>{c.invoices.forEach(v=>recent.push({type:'sale',date:v.date,c,amount:v.total}));c.payments.forEach(v=>recent.push({type:'pay',date:v.date||'',c,amount:v.amount}));});
- recent.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- document.getElementById('dashRecent').innerHTML=recent.slice(0,7).map(x=>`<div class="activity-row"><div class="activity-left"><div class="activity-dot ${x.type==='pay'?'pay':''}">${x.type==='pay'?'৳':'↗'}</div><div><button class="customer-name-link" onclick="openCustomerAccount('${x.c.id}')">${esc(x.c.name)}</button><span> · ${x.type==='pay'?'টাকা জমা':'নতুন বিক্রয়'}</span><small>${bd(x.date)} · ${esc(x.c.id)}</small></div></div><div class="activity-amount ${x.type==='pay'?'pay':''}">${x.type==='pay'?'+ ':'+ '}${money(x.amount)}</div></div>`).join('')||'<div class="empty">এখনো কোনো লেনদেন নেই</div>';
-}
-function renderReports(){
- const t=allTotals();
- document.getElementById('reportSales').textContent=money(t.sales);document.getElementById('reportPaid').textContent=money(t.paid);document.getElementById('reportDue').textContent=money(t.due);document.getElementById('reportInvoices').textContent=t.invoices.toLocaleString('en-BD');
- document.getElementById('reportRows').innerHTML=db.customers.map(c=>{let x=totals(c);return `<tr><td><button class="customer-name-link" onclick="openCustomerAccount('${c.id}')">${esc(c.id)}</button></td><td><button class="customer-name-link" onclick="openCustomerAccount('${c.id}')">${esc(c.name)}</button></td><td>${esc(c.phone||'—')}</td><td class="num">${money(x.s)}</td><td class="num">${money(x.p)}</td><td class="num" style="color:${x.d>0?'#b42332':'#16834b'};font-weight:800">${money(x.d)}</td><td><button class="primary" onclick="openCustomerAccount('${c.id}')">Open</button></td></tr>`}).join('');
+function totals(c){let billed=(c.invoices||[]).reduce((s,i)=>s+Number(i.total??invoiceTotal(i)),0),paid=(c.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);return{billed,paid,due:billed-paid}}
+function invoiceTotal(i){return Math.round((i.items||[]).reduce((s,x)=>s+Number(x.qty||0)*Number(x.unit||0),0))}
+function invoicePaid(c,invoiceId){return(c.payments||[]).filter(p=>p.invoiceId===invoiceId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
+function invoiceDue(c,i){return Number(i.total??invoiceTotal(i))-invoicePaid(c,i.id)}
+function go(page){$('searchSuggestions')?.classList.remove('show');currentPage=page;currentCustomerId=null;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
+function render(){if(currentPage==='dashboard')dashboard();else if(currentPage==='customers')currentCustomerId?customerDetail():customersPage();else if(currentPage==='products')productsPage();else if(currentPage==='reports')reportsPage();else shopPage()}
+function dashboard(){let t=db.customers.reduce((a,c)=>{let x=totals(c);a.billed+=x.billed;a.paid+=x.paid;a.due+=x.due;return a},{billed:0,paid:0,due:0});$('main').innerHTML=`<div class="page-head"><div><div class="page-title">Dashboard</div><div class="muted">আপনার ব্যবসার সার্বিক হিসাব</div></div><div class="btn-row"><button class="btn primary" onclick="customerForm()">＋ নতুন কাস্টমার</button><button class="btn" onclick="openBackup()">ব্যাকআপ / রিস্টোর</button></div></div><div class="stats"><div class="stat"><div class="label">মোট কাস্টমার</div><div class="value">${db.customers.length}</div><div class="hint">সংরক্ষিত কাস্টমার</div></div><div class="stat"><div class="label">মোট বিক্রয়</div><div class="value">${money(t.billed)}</div><div class="hint">সকল চালান</div></div><div class="stat"><div class="label">মোট জমা</div><div class="value" style="color:#169b70">${money(t.paid)}</div><div class="hint">সকল পেমেন্ট</div></div><div class="stat"><div class="label">মোট বকেয়া</div><div class="value" style="color:#c43c4c">${money(t.due)}</div><div class="hint">পরিশোধযোগ্য</div></div></div><div class="card" style="margin-top:18px"><div class="page-head"><b>সাম্প্রতিক কাস্টমার</b><button class="btn small" onclick="go('customers')">সব দেখুন</button></div>${customerTable(db.customers.slice(0,8))}</div>`}
+function customerTable(list){if(!list.length)return'<div class="empty">কোনো কাস্টমার পাওয়া যায়নি।</div>';return`<div class="table-wrap"><table><thead><tr><th>কাস্টমার</th><th>Customer ID</th><th>মোবাইল</th><th>মোট বিল</th><th>জমা</th><th>বকেয়া</th><th></th></tr></thead><tbody>${list.map(c=>{let t=totals(c);return`<tr><td><span class="link" onclick="openCustomer('${c.id}')">${esc(c.name)}</span></td><td>${esc(c.id)}</td><td>${esc(c.phone||'—')}</td><td>${money(t.billed)}</td><td style="color:#169b70">${money(t.paid)}</td><td style="color:#bd3546;font-weight:800">${money(t.due)}</td><td><button class="btn small" onclick="openCustomer('${c.id}')">বিস্তারিত</button></td></tr>`}).join('')}</tbody></table></div>`}
+function customersPage(){
+ const q=searchText.trim().toLocaleLowerCase();
+ const list=db.customers.filter(c=>[c.name,c.id,c.phone,c.address].join(' ').toLocaleLowerCase().includes(q))
+   .slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
+ $('main').innerHTML=`<div class="page-head"><div><div class="page-title">All Customers</div><div class="muted">সকল ${db.customers.length} জন কাস্টমারের পূর্ণ তালিকা ও লেজার হিসাব</div></div><button class="btn primary" onclick="customerForm()">＋ নতুন কাস্টমার যুক্ত করুন</button></div><div class="card"><div class="page-head"><div class="field" style="max-width:440px;flex:1"><label>কাস্টমার খুঁজুন</label><input placeholder="নাম, মোবাইল, ঠিকানা বা Customer ID লিখুন..." value="${esc(searchText)}" oninput="searchText=this.value;customersPage()"></div><div class="muted">দেখানো হচ্ছে: ${list.length} / ${db.customers.length}</div></div>${list.length?customerTable(list):'<div class="empty">এখনো কোনো কাস্টমার লোড হয়নি। আগের হিস্ট্রি আনতে আপনার JSON Backup Import করুন।<br><button class="btn primary" style="margin-top:14px" onclick="openBackup()">📤 Backup Import করুন</button></div>'}</div>`;
 }
 
-function renderCustomerOverview(){
- const stats=allTotals();
- const statsEl=document.getElementById('customerOverviewStats');
- if(!statsEl)return;
- statsEl.innerHTML=`<div class="overview-stat"><span>মোট কাস্টমার</span><b>${db.customers.length.toLocaleString('en-BD')}</b></div><div class="overview-stat"><span>মোট বিক্রয়</span><b>${money(stats.sales)}</b></div><div class="overview-stat"><span>মোট জমা</span><b>${money(stats.paid)}</b></div><div class="overview-stat due"><span>মোট বকেয়া</span><b>${money(stats.due)}</b></div>`;
- const recent=[];
- db.customers.forEach(c=>{
-  c.invoices.forEach(v=>recent.push({type:'sale',date:v.date||'',amount:v.total,c,detail:v.id}));
-  c.payments.forEach((v,index)=>recent.push({type:'pay',date:v.date||'',amount:v.amount,c,detail:v.note||('Payment #'+(index+1))}));
- });
- recent.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- const activity=document.getElementById('customerRecentActivity');
- if(!activity)return;
- activity.innerHTML=recent.slice(0,10).map(x=>`<button class="customer-overview-row" onclick="openCustomerAccount('${x.c.id}')">
-  <span class="overview-activity-icon ${x.type==='pay'?'pay':''}">${x.type==='pay'?'৳':'↗'}</span>
-  <span class="overview-activity-main"><b>${esc(x.c.name)}</b><small>${x.type==='pay'?'টাকা জমা':'নতুন বিক্রয়'} · ${bd(x.date)} · ${esc(x.c.id)}</small><small>${esc(x.detail)}</small></span>
-  <strong class="${x.type==='pay'?'pay':''}">${x.type==='pay'?'− ':'+ '}${money(x.amount)}</strong>
- </button>`).join('')||'<div class="overview-no-activity">এখনো কোনো বিক্রয় বা টাকা জমার রেকর্ড নেই। নতুন কাস্টমার যুক্ত করে কাজ শুরু করুন।</div>';
-}
-function navView(view){
- const workspace=document.getElementById('customerWorkspace');
- workspace.classList.remove('account-open');
- if(view==='customers'){document.getElementById('account').classList.add('hidden');document.getElementById('empty').classList.remove('hidden')}
- ['dashboard','customers','reports'].forEach(x=>document.getElementById('nav-'+x)?.classList.toggle('active',x===view));
- document.getElementById('nav-products')?.classList.toggle('active',view==='products');document.getElementById('nav-settings')?.classList.toggle('active',view==='settings');
- document.getElementById('dashboardView').classList.toggle('view-hidden',view!=='dashboard');document.getElementById('reportsView').classList.toggle('view-hidden',view!=='reports');document.getElementById('customerWorkspace').classList.toggle('view-hidden',!['customers','products'].includes(view));
- if(view==='dashboard')renderDashboard();if(view==='reports')renderReports();if(view==='customers'){renderCustomers();if(cust())renderHistory();renderCustomerOverview();}if(view==='products'){renderCustomers();openCatalog();}if(view==='settings')showShopSettings();
-}
-function showShopSettings(){openModal('শপ পরিচিতি ও যোগাযোগ',`<div class="settings-brand"><div class="brand-mark">G</div><div><b>Global Shop BD 24</b><small>Customer Ledger Pro</small></div></div><div class="field"><label>শপের নাম</label><input value="Global Shop BD 24" readonly></div><div class="field"><label>WhatsApp / যোগাযোগ নম্বর</label><input value="01726355118" readonly></div><div class="field"><label>ওয়েবসাইট</label><input value="https://globalshopbd24.com/" readonly></div><div class="notice">এই পরিচিতি সফটওয়্যারের হেডার এবং কাস্টমারের PDF স্টেটমেন্টে প্রদর্শিত হয়। GitHub Pages শুধু HTML হোস্ট করে; একাধিক ডিভাইসে একই ডেটার জন্য অনলাইন ডেটাবেজ/ব্যাকএন্ড লাগবে।</div><a class="settings-link" href="https://globalshopbd24.com/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন ↗</a><a class="settings-link" href="https://wa.me/8801726355118" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ ↗</a>`);}
-
-function init(){document.getElementById('billDate').value=dateNow();document.getElementById('payDate').value=dateNow();renderCustomers();select(current);navView('dashboard')}
-function openCustomerAccount(id){
- const exists=db.customers.some(c=>c.id===id);
- if(!exists){alert('কাস্টমার অ্যাকাউন্টটি পাওয়া যায়নি।');return}
- navView('customers');
- select(id);
- document.getElementById('customerWorkspace').classList.add('account-open');
- const historyTab=[...document.querySelectorAll('.tab')].find(b=>b.textContent.includes('হিস্ট্রি'));
- if(historyTab)tab('history',historyTab);
- document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function renderCustomers(){
- let q=(document.getElementById('search').value||'').toLowerCase();
- document.getElementById('customers').innerHTML=db.customers
- .filter(c=>(c.name+' '+c.id+' '+c.phone+' '+(c.address||'')).toLowerCase().includes(q))
- .map(c=>`<button class="customer-item ${c.id===current?'active':''}" onclick="openCustomerAccount('${c.id}')">
-   <span class="customer-card-top"><b>${esc(c.name)}</b><span class="customer-due">বকেয়া ${money(totals(c).d)}</span></span>
-   <span class="customer-card-line"><span class="customer-card-label">ID</span><strong>${esc(c.id)}</strong></span>
-   <span class="customer-card-line"><span class="customer-card-label">মোবাইল</span><strong>${esc(c.phone||'তথ্য নেই')}</strong></span>
-   <span class="customer-card-address"><span class="customer-card-label">ঠিকানা</span><strong>${esc(c.address||'ঠিকানা দেওয়া হয়নি')}</strong></span>
- </button>`).join('')||'<div class="empty">কাস্টমার নেই</div>'
-}
-function select(id){current=id;let c=cust();if(!c)return;document.getElementById('empty').classList.add('hidden');document.getElementById('account').classList.remove('hidden');document.getElementById('cname').textContent=c.name;document.getElementById('cinfo').textContent='মোবাইল: '+(c.phone||'—')+' · ঠিকানা: '+(c.address||'—');document.getElementById('cid').textContent='Customer ID: '+c.id;let t=totals(c);document.getElementById('dueTop').textContent=money(t.d);document.getElementById('sales').textContent=money(t.s);document.getElementById('paid').textContent=money(t.p);document.getElementById('due').textContent=money(t.d);document.getElementById('invoices').textContent=c.invoices.length;renderCustomers();renderDraft();renderHistory();renderDashboard();renderReports()}
-function tab(id,b){const target=document.getElementById(id);if(!target)return;const btn=b||[...document.querySelectorAll('.tab')].find(x=>(x.getAttribute('onclick')||'').includes("'"+id+"'"));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');target.classList.add('active');if(id==='history')renderHistory()}
-function renderOptions(){let c=cust(),el=document.getElementById('prodOptions');if(!el||!c)return;el.innerHTML=c.catalog.filter(p=>p.active!==false).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}
-function chooseProduct(){let p=cust().catalog.find(p=>p.active!==false&&p.name.toLowerCase()===document.getElementById('prodSearch').value.trim().toLowerCase());document.getElementById('selectedProd').value=p?p.name:'';document.getElementById('unitPrice').value=p?(p.price/100).toFixed(2):''}
-function addLine(){let c=cust(),p=c.catalog.find(p=>p.name===document.getElementById('selectedProd').value&&p.active!==false),q=Number(document.getElementById('qty').value),u;try{u=paisa(document.getElementById('unitPrice').value)}catch(e){alert(e.message);return}if(!p){alert('এই কাস্টমারের পণ্য তালিকা থেকে পণ্য নির্বাচন করুন');return}if(!Number.isSafeInteger(q)||q<1){alert('পরিমাণ পূর্ণ সংখ্যা হতে হবে');return}draft.push({productId:p.id,nameAtSale:p.name,qty:q,unit:u});document.getElementById('prodSearch').value='';document.getElementById('selectedProd').value='';document.getElementById('unitPrice').value='';document.getElementById('qty').value=1;renderDraft();document.getElementById('prodSearch').focus()}
-function renderDraft(){
- let el=document.getElementById('draft');
- if(!draft.length)el.innerHTML='<tr><td colspan="7" class="empty">পণ্য যোগ করা হয়নি</td></tr>';
- else el.innerHTML=draft.map((x,i)=>`<tr>
- <td>${i+1}</td>
- <td>${esc(cust().catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale||'পণ্য')}</td>
- <td class="num"><input type="number" min="1" step="1" value="${x.qty}" style="width:72px;text-align:right" onchange="changeDraft(${i},'qty',this.value)"></td>
- <td class="num"><input type="number" min="0" step=".01" value="${(x.unit/100).toFixed(2)}" style="width:92px;text-align:right" onchange="changeDraft(${i},'unit',this.value)"></td>
- <td class="num">${money(x.qty*x.unit)}</td>
- <td><input type="text" maxlength="240" value="${esc(x.note||'')}" placeholder="নোট" aria-label="পণ্যের নোট" style="width:145px" onchange="changeDraft(${i},'note',this.value)"></td>
- <td><button class="danger-icon" type="button" title="পণ্যটি তালিকা থেকে বাদ দিন" aria-label="পণ্যটি বাদ দিন" onclick="draft.splice(${i},1);renderDraft()">×</button></td></tr>`).join('');
- document.getElementById('draftTotal').textContent=money(draft.reduce((a,x)=>a+x.qty*x.unit,0));
-}
-function changeDraft(i,field,value){if(field==='note'){draft[i].note=String(value||'').trim();return}if(field==='qty'){let n=Number(value);if(!Number.isSafeInteger(n)||n<1){alert('পরিমাণ পূর্ণ সংখ্যা হতে হবে');renderDraft();return}draft[i].qty=n}else{try{draft[i].unit=paisa(value)}catch(e){alert(e.message);renderDraft();return}}renderDraft()}
-function clearDraft(){draft=[];renderDraft()}
-function saveBill(){let c=cust(),date=document.getElementById('billDate').value;if(!date||!draft.length){alert('তারিখ দিন এবং অন্তত একটি পণ্য যোগ করুন');return}let items=draft.map(x=>({...x,note:String(x.note||'').trim()})),invoiceNote=(document.getElementById('invoiceNote')?.value||'').trim(),total=items.reduce((a,x)=>a+x.qty*x.unit,0);if(!Number.isSafeInteger(total)){alert('হিসাবের সীমা অতিক্রম করেছে');return}if(editingInvoiceId){let old=c.invoices.find(x=>x.id===editingInvoiceId);if(!old){alert('চালানটি পাওয়া যায়নি');return}old.date=date;old.items=items;old.total=total;old.note=invoiceNote;editingInvoiceId=null;draft=[];document.getElementById('invoiceNote').value='';save();select(c.id);document.querySelector('#newbill h3').textContent='New Invoice';alert('চালান সংশোধন করে সংরক্ষণ করা হয়েছে')}else{let maxId=Math.max(0,...c.invoices.map(x=>Number((x.id.match(/(\\d+)$/)||[])[1]||0)));c.invoices.push({id:'INV-'+String(maxId+1).padStart(6,'0'),date,items,total,note:invoiceNote});draft=[];document.getElementById('invoiceNote').value='';save();select(c.id);alert('চালান সংরক্ষিত হয়েছে')}}
-function openBulkPicker(){document.getElementById('bulkSearch').value='';renderBulkRows();document.getElementById('bulkBg').classList.add('show')}
-function closeBulkPicker(){document.getElementById('bulkBg').classList.remove('show')}
-function renderBulkRows(){let c=cust(),q=(document.getElementById('bulkSearch').value||'').toLowerCase(),list=c.catalog.filter(p=>p.active!==false&&p.name.toLowerCase().includes(q));document.getElementById('bulkRows').innerHTML=list.length?`<div class="table-wrap"><table style="min-width:650px"><thead><tr><th>নির্বাচন</th><th>পণ্যের নাম</th><th>Product Note</th><th class="num">এই কাস্টমারের দাম (৳)</th><th class="num">পরিমাণ</th></tr></thead><tbody>${list.map(p=>{let d=draft.find(x=>x.productId===p.id);return `<tr><td><input type="checkbox" id="bcheck_${p.id}" ${d?'checked':''} style="width:18px;height:18px"></td><td>${esc(p.name)}</td><td><input id="bnote_${p.id}" type="text" maxlength="240" value="${esc(d?.note||'')}" placeholder="ঐচ্ছিক নোট" style="width:170px"></td><td class="num"><input id="bprice_${p.id}" type="number" min="0" step=".01" value="${(d?d.unit:p.price)/100}" style="width:115px;text-align:right"></td><td class="num"><input id="bqty_${p.id}" type="number" min="1" step="1" value="${d?d.qty:1}" style="width:90px;text-align:right" onfocus="document.getElementById('bcheck_${p.id}').checked=true"></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">কোনো পণ্য পাওয়া যায়নি। আগে এই কাস্টমারের পণ্য তালিকায় পণ্য যোগ করুন।</div>'}
-function bulkSelectAll(checked){document.querySelectorAll('#bulkRows input[type=checkbox]').forEach(x=>x.checked=checked)}
-function addBulkToDraft(){let c=cust(),selected=c.catalog.filter(p=>p.active!==false&&document.getElementById('bcheck_'+p.id)?.checked);if(!selected.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return}for(let p of selected){let q=Number(document.getElementById('bqty_'+p.id).value),u;try{u=paisa(document.getElementById('bprice_'+p.id).value)}catch(e){alert(p.name+': '+e.message);return}if(!Number.isSafeInteger(q)||q<1){alert(p.name+': পরিমাণ পূর্ণ সংখ্যা হতে হবে');return}let note=(document.getElementById('bnote_'+p.id)?.value||'').trim();let existing=draft.find(x=>x.productId===p.id);if(existing){existing.qty=q;existing.unit=u;existing.note=note}else draft.push({productId:p.id,nameAtSale:p.name,qty:q,unit:u,note})}closeBulkPicker();renderDraft()}
-function editInvoice(id){let c=cust(),v=c.invoices.find(x=>x.id===id);if(!v)return;editingInvoiceId=id;draft=v.items.map(x=>({...x}));document.getElementById('invoiceNote').value=v.note||'';document.getElementById('billDate').value=v.date;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.querySelector('.tab[onclick*="newbill"]').classList.add('active');document.getElementById('newbill').classList.add('active');document.querySelector('#newbill h3').textContent='চালান সংশোধন: '+v.id;renderDraft();window.scrollTo({top:0,behavior:'smooth'})}
-function cancelInvoiceEdit(){editingInvoiceId=null;draft=[];document.getElementById('invoiceNote').value='';document.querySelector('#newbill h3').textContent='New Invoice';document.getElementById('billDate').value=dateNow();renderDraft()}
-function deleteInvoice(id){let c=cust(),v=c.invoices.find(x=>x.id===id);if(!v)return;if(!confirm(v.id+' ('+bd(v.date)+') চালানটি স্থায়ীভাবে মুছে ফেলবেন? এই চালানের বকেয়া পুনর্গণনা হবে।'))return;c.invoices=c.invoices.filter(x=>x.id!==id);if(editingInvoiceId===id)cancelInvoiceEdit();save();select(c.id)}
-function savePayment(){let c=cust(),date=document.getElementById('payDate').value,amount;try{amount=paisa(document.getElementById('payAmount').value)}catch(e){alert(e.message);return}if(!date||amount<=0){alert('তারিখ ও জমার পরিমাণ সঠিকভাবে দিন');return}c.payments.push({date,amount,note:document.getElementById('payNote').value.trim()});save();document.getElementById('payAmount').value='';document.getElementById('payNote').value='';select(c.id);alert('জমার হিসাব সংরক্ষিত হয়েছে')}
-function editPayment(index){
- const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
- openModal('টাকা জমার হিসাব সংশোধন',`<div class="notice">শুধু ${esc(c.name)}-এর এই জমার রেকর্ডটি পরিবর্তন হবে। সংরক্ষণের আগে আবার নিশ্চিত করা হবে।</div>
- <div class="field"><label>জমার তারিখ</label><input id="editPayDate" type="date" value="${esc(p.date||'')}"></div>
- <div class="field"><label>জমার পরিমাণ (৳)</label><input id="editPayAmount" type="number" min="0.01" step="0.01" value="${(p.amount/100).toFixed(2)}"></div>
- <div class="field"><label>বিবরণ / নোট</label><input id="editPayNote" maxlength="240" value="${esc(p.note||'')}"></div>
- <div class="actions"><button class="primary" onclick="updatePayment(${index})">পরিবর্তন সংরক্ষণ</button><button class="soft" onclick="closeModal()">বাতিল</button></div>`);
-}
-function updatePayment(index){
- const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
- const date=document.getElementById('editPayDate').value,note=document.getElementById('editPayNote').value.trim();
- let amount;try{amount=paisa(document.getElementById('editPayAmount').value)}catch(e){alert(e.message);return}
- if(!date||amount<=0){alert('তারিখ ও জমার পরিমাণ সঠিকভাবে দিন।');return}
- const msg='আপনি কি নিশ্চিত যে এই জমার রেকর্ডটি পরিবর্তন করতে চান?\\n\\nআগের তারিখ: '+bd(p.date)+'\\nনতুন তারিখ: '+bd(date)+'\\nআগের জমা: '+money(p.amount)+'\\nনতুন জমা: '+money(amount)+'\\n\\nপরিবর্তনের ফলে কাস্টমারের বকেয়া পুনর্গণনা হবে।';
- if(!confirm(msg))return;
- p.date=date;p.amount=amount;p.note=note;save();closeModal();select(c.id);alert('পেমেন্টের তথ্য সফলভাবে সংশোধন হয়েছে। বকেয়া পুনর্গণনা করা হয়েছে।');
-}
-function deletePayment(index){
- const c=cust(),p=c?.payments[index];if(!p){alert('পেমেন্ট রেকর্ডটি পাওয়া যায়নি।');return}
- const msg='সতর্কতা: আপনি কি নিশ্চিতভাবে এই টাকা জমার রেকর্ডটি মুছে ফেলতে চান?\\n\\nকাস্টমার: '+c.name+'\\nতারিখ: '+bd(p.date)+'\\nজমার পরিমাণ: '+money(p.amount)+'\\nবিবরণ: '+(p.note||'—')+'\\n\\nমুছে ফেললে এই টাকা আর জমা হিসেবে গণনা হবে না এবং বকেয়া '+money(p.amount)+' বৃদ্ধি পাবে।\\n\\nএই কাজটি Undo করা যাবে না।';
- if(!confirm(msg))return;
- c.payments.splice(index,1);save();select(c.id);alert('পেমেন্ট রেকর্ড মুছে ফেলা হয়েছে। বকেয়া পুনর্গণনা করা হয়েছে।');
-}
-
-function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modalBg').classList.add('show')}function closeModal(){document.getElementById('modalBg').classList.remove('show')}
-function openCustomerModal(edit=false){let c=edit?cust():null;openModal(edit?'কাস্টমার সম্পাদনা':'নতুন কাস্টমার',`<div class="field"><label>নাম</label><input id="mname" value="${esc(c?.name||'')}"></div><div class="grid2"><div class="field"><label>মোবাইল</label><input id="mphone" value="${esc(c?.phone||'')}"></div><div class="field"><label>ঠিকানা</label><input id="maddress" value="${esc(c?.address||'')}"></div></div><button class="primary" onclick="saveCustomer(${edit})">সংরক্ষণ</button>`)}
-function saveCustomer(edit){let name=document.getElementById('mname').value.trim();if(!name){alert('নাম লিখুন');return}let c;if(edit){c=cust();c.name=name;c.phone=document.getElementById('mphone').value.trim();c.address=document.getElementById('maddress').value.trim()}else{let id='C-'+String(db.nextCustomer++).padStart(5,'0');c={id,name,phone:document.getElementById('mphone').value.trim(),address:document.getElementById('maddress').value.trim(),catalog:[],invoices:[],payments:[]};db.customers.push(c);current=id}save();closeModal();select(c.id);if(!edit)openCatalog()}
-function editCustomer(){openCustomerModal(true)}
-function openCatalog(){let c=cust(),rows=c.catalog.map(p=>`<tr><td><input id="pn_${p.id}" value="${esc(p.name)}"></td><td style="width:120px"><input id="pr_${p.id}" type="number" min="0" step=".01" value="${(p.price/100).toFixed(2)}"></td><td><button class="primary" onclick="updateProduct('${p.id}')">আপডেট</button> <button class="soft" onclick="toggleProduct('${p.id}')">${p.active===false?'চালু':'বন্ধ'}</button></td></tr>`).join('');openModal(c.name+' — নিজস্ব পণ্য ও দাম',`<div class="notice">এই তালিকা শুধু ${esc(c.name)}-এর অ্যাকাউন্টে প্রযোজ্য। অন্য কাস্টমারের পণ্যের দাম এখানে আসবে না।</div><h4>নতুন পণ্য যোগ</h4><div class="grid2"><div class="field"><label>পণ্যের নাম</label><input id="newname"></div><div class="field"><label>একক দাম (৳)</label><input id="newprice" type="number" min="0" step=".01"></div></div><button class="success" onclick="addProduct()">পণ্য যোগ করুন</button><hr><h4>এই কাস্টমারের পণ্য তালিকা</h4><div class="table-wrap"><table style="min-width:520px"><thead><tr><th>পণ্যের নাম</th><th>একক দাম</th><th>অ্যাকশন</th></tr></thead><tbody>${rows||'<tr><td colspan="3">এই কাস্টমারের পণ্য তালিকা খালি</td></tr>'}</tbody></table></div>`)}
-function addProduct(){let c=cust(),name=document.getElementById('newname').value.trim(),price;try{price=paisa(document.getElementById('newprice').value)}catch(e){alert(e.message);return}if(!name){alert('পণ্যের নাম লিখুন');return}if(c.catalog.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('এই কাস্টমারের তালিকায় একই নামের পণ্য আছে');return}c.catalog.push({id:'P-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,price,active:true});save();openCatalog();renderOptions()}
-function updateProduct(id){let c=cust(),p=c.catalog.find(x=>x.id===id),name=document.getElementById('pn_'+id).value.trim(),price;try{price=paisa(document.getElementById('pr_'+id).value)}catch(e){alert(e.message);return}if(!name){alert('পণ্যের নাম খালি রাখা যাবে না');return}if(c.catalog.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert('একই নামে পণ্য আছে');return}p.name=name;p.price=price;save();openCatalog();renderOptions();renderHistory()}
-function toggleProduct(id){let p=cust().catalog.find(x=>x.id===id);p.active=p.active===false?true:false;save();openCatalog();renderOptions()}
-function renderHistory(){
- let c=cust();if(!c)return;
- let es=[
-  ...c.invoices.map(x=>({type:'bill',date:x.date,x})),
-  ...c.payments.map((x,index)=>({type:'pay',date:x.date||'',x,index}))
- ].sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='bill'?-1:1));
- document.getElementById('historyContent').innerHTML=es.map(e=>e.type==='bill'
- ?`<div class="panel" style="margin:8px 0;padding:12px"><b>${esc(e.x.id)} · ${bd(e.date)}</b><b style="float:right">${money(e.x.total)}</b><div class="actions" style="margin-top:8px"><button class="soft" onclick="editInvoice('${e.x.id}')">চালান সংশোধন</button><button class="danger-icon" type="button" title="চালান মুছুন" aria-label="চালান মুছুন" onclick="deleteInvoice('${e.x.id}')">×</button></div><details open><summary>পণ্যের বিস্তারিত দেখুন</summary>${e.x.items.map(x=>`<div class="muted">${esc(c.catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale)} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?`<div class="invoice-note-preview">নোট: ${esc(x.note)}</div>`:''}</div>`).join('')}${e.x.note?`<div class="invoice-note-preview"><b>চালানের নোট:</b> ${esc(e.x.note)}</div>`:''}</details></div>`
- :`<div class="panel payment-history-card" style="margin:8px 0;padding:12px;border-left:4px solid #16834b">
-   <div class="payment-history-head"><div><b>${esc(e.x.note||'টাকা জমা')}</b><div class="muted">${bd(e.date)} · Payment #${e.index+1}</div></div><b class="payment-history-amount">− ${money(e.x.amount)}</b></div>
-   <div class="actions payment-history-actions" style="margin-top:9px">
-    <button class="soft" onclick="editPayment(${e.index})"><svg class="icon"><use href="#i-settings"/></svg> সংশোধন</button>
-    <button class="danger-icon" type="button" title="জমার রেকর্ড মুছুন" aria-label="জমার রেকর্ড মুছুন" onclick="deletePayment(${e.index})">×</button>
-   </div>
-  </div>`
- ).join('')||'<div class="empty">লেনদেন নেই</div>';
+function openCustomer(id){currentCustomerId=id;currentPage='customers';searchText='';detailTab='invoices';document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page==='customers'));render()}
+function customerDetail(){
+ let c=db.customers.find(x=>x.id===currentCustomerId);
+ if(!c){currentCustomerId=null;customersPage();return}
  let t=totals(c);
- document.getElementById('historyContent').innerHTML+=`<div class="summary"><div class="sum"><span>সর্বমোট বিল</span><b>${money(t.s)}</b></div><div class="sum"><span>Paid</span><b>− ${money(t.p)}</b></div><div class="sum due"><span>Due</span><b>${money(t.d)}</b></div></div>`
+ const catalogMode=detailTab==='catalog';
+ $('main').innerHTML=`<div class="page-head"><button class="btn" onclick="currentCustomerId=null;customersPage()">← কাস্টমার তালিকা</button><div class="btn-row"><button class="btn" onclick="printCustomerStatement('${c.id}')">📄 সম্পূর্ণ হিস্ট্রি PDF / প্রিন্ট</button><button class="btn" onclick="customerForm('${c.id}')">✎ তথ্য সম্পাদনা</button><button class="btn" onclick="paymentForm('${c.id}')">＋ টাকা জমা</button><button class="btn primary" onclick="invoiceForm('${c.id}')">＋ নতুন চালান</button></div></div>
+ <div class="customer-head"><div class="customer-avatar">${esc((c.name||'C').slice(0,2).toUpperCase())}</div><div><div class="customer-name">${esc(c.name)}</div><div class="muted">Customer ID: ${esc(c.id)}　 |　 মোবাইল: ${esc(c.phone||'—')}　 |　 ঠিকানা: ${esc(c.address||'—')}</div></div><div class="due-box">বর্তমান বকেয়া <b>${money(t.due)}</b></div></div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="label">মোট বিল</div><div class="value">${money(t.billed)}</div></div><div class="stat"><div class="label">মোট পরিশোধিত</div><div class="value" style="color:#159a70">${money(t.paid)}</div></div><div class="stat"><div class="label">মোট বকেয়া</div><div class="value" style="color:#c43c4c">${money(t.due)}</div></div></div>
+ <div class="page-head" style="margin-top:18px"><div><b>${catalogMode?'কাস্টমারভিত্তিক পণ্য ও নির্ধারিত মূল্য':'সম্পূর্ণ লেনদেনের বিবরণ'}</b><div class="muted">${catalogMode?'এই কাস্টমারের নিজস্ব পণ্যমূল্য':'পুরোনো থেকে সর্বশেষ তারিখ অনুযায়ী চালান ও প্রতিটি জমা একসঙ্গে দেখানো হচ্ছে'}</div></div><div class="btn-row"><button class="btn ${catalogMode?'primary':''}" onclick="detailTab='catalog';customerDetail()">▦ পণ্য মূল্য</button><button class="btn ${!catalogMode?'primary':''}" onclick="detailTab='invoices';customerDetail()">▤ লেনদেন</button></div></div>
+ <div id="detailContent">${catalogMode?catalogList(c):transactionTimeline(c)}</div>`
 }
-function statement(c){let t=totals(c),inv=[...c.invoices].sort((a,b)=>a.date.localeCompare(b.date));let sections=inv.map((v,i)=>`<section class="psection"><h3>চালান-${i+1}: পণ্য বিক্রয় বিল <span>তারিখ: ${bd(v.date)}</span></h3><table><thead><tr><th>ক্রম</th><th>পণ্যের বিবরণ</th><th class="num">পরিমাণ</th><th class="num">একক দাম (টাকা)</th><th class="num">মোট দাম (টাকা)</th></tr></thead><tbody>${v.items.map((x,j)=>`<tr><td>${j+1}</td><td>${esc(c.catalog.find(p=>p.id===x.productId)?.name||x.nameAtSale)}${x.note?`<div class="statement-note">নোট: ${esc(x.note)}</div>`:''}</td><td class="num">${x.qty} পিস</td><td class="num">${money(x.unit).slice(1)}</td><td class="num">${money(x.unit*x.qty).slice(1)}</td></tr>`).join('')}<tr class="totalrow"><td colspan="4" class="num">চালান-${i+1} সর্বমোট (${bd(v.date)}):</td><td class="num">${money(v.total).slice(1)}/-</td></tr></tbody></table>${v.note?`<div class="statement-invoice-note"><b>চালানের নোট:</b> ${esc(v.note)}</div>`:''}</section>`).join('');
-let pay=c.payments.map(p=>`<div class="sum"><span>${p.date?bd(p.date)+' তারিখের জমা':'পূর্বের জমা (তারিখ উল্লেখ নেই)'}${p.note&& !p.note.startsWith('পূর্বের')?' ('+esc(p.note)+')':''}:</span><b>(−) ${money(p.amount)}</b></div>`).join('');
-return `<div class="phead"><div><div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#9fdcf5">GLOBAL SHOP BD 24</div><h1>কাস্টমার লেজার স্টেটমেন্ট</h1><div>বিক্রয় চালান · পেমেন্ট · সম্পূর্ণ ক্রয় ইতিহাস ও বকেয়া হিসাব</div><div style="margin-top:9px;font-size:10px;color:#d8e8f4">☎ 01726355118 &nbsp; | &nbsp; globalshopbd24.com</div></div><div class="pmeta"><b>গ্রাহকের নাম: ${esc(c.name)}</b><br>ঠিকানা: ${esc(c.address||'—')}<br>মোবাইল: ${esc(c.phone||'—')}<br>Customer ID: ${esc(c.id)}<br><span style="font-size:10px;color:#b9d8eb">স্টেটমেন্ট তারিখ: ${bd(dateNow())}</span></div></div>${sections}<div class="summary"><h2>চূড়ান্ত হিসাব ও বকেয়া সারসংক্ষেপ (Ledger Summary)</h2>${inv.map((v,i)=>`<div class="sum"><span>চালান-${i+1} এর মোট বিল (${bd(v.date)}):</span><b>${money(v.total)}</b></div>`).join('')}<div class="sum"><b>সর্বমোট প্রদেয় বিল (Total Bill):</b><b>${money(t.s)}</b></div>${pay}<div class="sum"><b>Paid (Total Paid):</b><b>(−) ${money(t.p)}</b></div><div class="sum due"><span>অবশিষ্ট মোট বকেয়া (Net Due):</span><b>${money(t.d)}</b></div></div><div class="pfoot"><span>প্রস্তুতকারক: Global Shop BD 24 · 01726355118</span><span>globalshopbd24.com · হালনাগাদ: ${bd(dateNow())}</span></div>`}
-function makePDF(){document.getElementById('printArea').innerHTML=statement(cust());window.print()}
-async function downloadPDF(){
- const c=cust();
- const area=document.getElementById('printArea');
- if(!c){alert('Select a customer।');return;}
- if(typeof html2canvas==='undefined'||!window.jspdf||!window.jspdf.jsPDF){
-   alert('PDF তৈরির লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ চালু করে পেজটি Refresh করুন।');
-   return;
- }
- area.innerHTML=statement(c);
- // Keep the source element measurable but invisible in the application UI.
- area.style.cssText='display:block!important;visibility:hidden!important;position:absolute!important;left:0!important;top:0!important;width:794px!important;max-width:none!important;min-height:100px!important;background:#ffffff!important;color:#172033!important;z-index:-1!important;overflow:visible!important;padding:0!important;margin:0!important';
- const pdfCss=document.createElement('style');
- pdfCss.id='pdf-export-style-temp';
- pdfCss.textContent=`
- #printArea{display:block!important;visibility:visible!important;position:relative!important;left:0!important;top:0!important;width:794px!important;max-width:none!important;background:#fff!important;color:#172033!important;padding:0!important;margin:0!important;font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif!important;font-size:12px!important;line-height:1.5!important}
- #printArea *{box-sizing:border-box}
- #printArea .phead{background:#101a2e!important;color:#fff!important;padding:18px 20px!important;display:flex!important;justify-content:space-between!important;gap:18px!important;border-radius:7px!important}
- #printArea .phead h1{margin:0 0 7px!important;color:#48c8ef!important;font-size:21px!important}
- #printArea .pmeta{text-align:right!important;line-height:1.9!important;color:#fff!important}
- #printArea .psection{margin-top:18px!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #printArea .psection h3{font-size:14px!important;border-bottom:2px solid #1687bd!important;padding:0 0 7px!important;margin:0 0 8px!important;color:#172033!important}
- #printArea .psection h3 span{float:right!important;color:#087db5!important}
- #printArea table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:auto!important}
- #printArea th,#printArea td{font-size:11px!important;padding:7px 8px!important;border:1px solid #d5dee7!important;color:#172033!important}
- #printArea th{background:#edf3f8!important;font-weight:bold!important}
- #printArea .totalrow{background:#eaf8ef!important;color:#14643c!important;font-weight:bold!important}
- #printArea .summary{margin-top:20px!important;padding:14px!important;border:1px solid #d5dee7!important;border-left:4px solid #087db5!important;background:#fafbfd!important}
- #printArea .summary h2{font-size:16px!important;margin:0 0 9px!important}
- #printArea .sum{display:flex!important;justify-content:space-between!important;gap:15px!important;padding:7px 0!important;border-bottom:1px solid #e4eaf0!important}
- #printArea .sum.due{font-size:15px!important;font-weight:bold!important;color:#b42332!important;border-top:2px solid #1687bd!important;margin-top:6px!important}
- #printArea .pfoot{margin-top:22px!important;border-top:1px solid #ddd!important;padding-top:8px!important;color:#899!important;font-size:10px!important;display:flex!important;justify-content:space-between!important}
- `;
- document.head.appendChild(pdfCss);
- try{
-   // html2canvas renders the hidden source element visibly in its cloned document.
-   const canvas=await html2canvas(area,{
-     scale:2,
-     backgroundColor:'#ffffff',
-     useCORS:true,
-     allowTaint:false,
-     logging:false,
-     windowWidth:1000,
-     windowHeight:Math.max(1200,area.scrollHeight+100),
-     scrollX:0,
-     scrollY:0,
-     onclone:(clonedDoc)=>{
-       const clonedArea=clonedDoc.getElementById('printArea');
-       if(clonedArea){
-         clonedArea.style.setProperty('display','block','important');
-         clonedArea.style.setProperty('visibility','visible','important');
-         clonedArea.style.setProperty('position','relative','important');
-         clonedArea.style.setProperty('left','0','important');
-         clonedArea.style.setProperty('top','0','important');
-         clonedArea.style.setProperty('width','794px','important');
-         clonedArea.style.setProperty('z-index','1','important');
-       }
-     }
-   });
-   if(!canvas||canvas.width<100||canvas.height<100){
-     throw new Error('PDF canvas is empty');
-   }
-   const {jsPDF}=window.jspdf;
-   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-   const margin=10;
-   const pageWidth=210-margin*2;
-   const pageHeight=297-margin*2;
-   const renderedHeight=canvas.height*pageWidth/canvas.width;
-   const pageCount=Math.max(1,Math.ceil(renderedHeight/pageHeight));
-   const imageData=canvas.toDataURL('image/jpeg',0.96);
-   for(let page=0;page<pageCount;page++){
-     if(page>0)pdf.addPage();
-     pdf.addImage(imageData,'JPEG',margin,margin-(page*pageHeight),pageWidth,renderedHeight,undefined,'FAST');
-   }
-   const safe=(c.name||'customer').replace(/[^a-zA-Z0-9\u0980-\u09FF-]+/g,'-');
-   pdf.save('Ledger-'+safe+'-'+dateNow()+'.pdf');
- }catch(e){
-   console.error('PDF generation failed:',e);
-   alert('PDF তৈরি করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। প্রয়োজনে Print থেকে Save as PDF ব্যবহার করুন।');
- }finally{
-   pdfCss.remove();
-   area.innerHTML='';
-   area.style.cssText='display:none';
- }
+function transactionTimeline(c){
+ const events=[];
+ (c.invoices||[]).forEach((i,n)=>events.push({type:'sale',date:i.date||'',id:i.id,invoice:i,order:n}));
+ (c.payments||[]).forEach((p,n)=>events.push({type:'payment',date:p.date||'',id:'PAY-'+n,payment:p,index:n,order:n}));
+ events.sort((a,b)=>{
+  if(!a.date&&!b.date)return a.type==='payment'?-1:1;
+  if(!a.date)return -1;if(!b.date)return 1;
+  const byDate=a.date.localeCompare(b.date);if(byDate)return byDate;if(a.type!==b.type)return a.type==='sale'?-1:1;return a.order-b.order;
+ });
+ if(!events.length)return `<div class="card empty">এই কাস্টমারের এখনো কোনো চালান বা জমার রেকর্ড নেই।</div>`;
+ let running=0;
+ return `<div class="ledger-timeline">${events.map(ev=>{
+  if(ev.type==='sale'){
+   const i=ev.invoice,total=Number(i.total??invoiceTotal(i));running+=total;
+   const paid=invoicePaid(c,i.id),due=total-paid;
+   return `<div class="invoice-card"><div class="invoice-head"><span>🧾 ${esc(i.id)} · ${esc(i.date||'তারিখ উল্লেখ নেই')}</span><span>${money(total)}</span></div><div class="invoice-body"><div class="item-lines">${(i.items||[]).map(x=>`${esc(x.nameAtSale||'পণ্য')} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?` <span class="muted">(নোট: ${esc(x.note)})</span>`:''}`).join('<br>')}</div>${i.note?`<p class="muted">চালানের নোট: ${esc(i.note)}</p>`:''}<div class="summary"><span>এই চালানে জমা: <strong style="color:#159a70">${money(paid)}</strong></span><span>এই চালানে বকেয়া: <strong style="color:#bd3546">${money(due)}</strong></span></div><div class="btn-row no-print" style="margin-top:10px"><button class="btn small" onclick="invoiceForm('${c.id}','${i.id}')">সম্পাদনা</button><button class="btn small" onclick="printInvoice('${c.id}','${i.id}')">PDF / প্রিন্ট</button><button class="btn small red" onclick="deleteInvoice('${c.id}','${i.id}')">মুছুন</button></div></div></div>`;
+  }
+  const p=ev.payment;running-=Number(p.amount||0);
+  return `<div class="invoice-card" style="border-left:4px solid #16a477"><div class="invoice-head" style="background:#effaf4"><span>৳ টাকা জমা · ${esc(p.date||'তারিখ উল্লেখ নেই')}</span><strong style="color:#16835e">− ${money(p.amount)}</strong></div><div class="invoice-body"><div class="muted">${p.invoiceId?'চালান: '+esc(p.invoiceId):'পুরোনো / অনির্ধারিত জমা'}${p.note?' · '+esc(p.note):''}</div><div class="btn-row no-print" style="margin-top:10px"><button class="btn small" onclick="paymentForm('${c.id}',${ev.index})">✎ জমা সম্পাদনা</button><button class="btn small red" onclick="deletePayment('${c.id}',${ev.index})">× জমা মুছুন</button></div></div></div>`;
+ }).join('')}</div>`;
 }
-function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='customer-ledger-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(u)}
-function normalizeImportedBackup(raw){
- let x=raw;
- // Accept the native export plus common wrapped JSON backup formats.
- if(x&&x.data&&typeof x.data==='object'&&!Array.isArray(x.data))x=x.data;
- if(x&&x.db&&typeof x.db==='object'&&!Array.isArray(x.db))x=x.db;
- if(x&&x.backup&&typeof x.backup==='object'&&!Array.isArray(x.backup))x=x.backup;
- if(Array.isArray(x))x={customers:x};
- if(!x||!Array.isArray(x.customers))throw new Error('customers তালিকা পাওয়া যায়নি');
- const ids=new Set();
- const clean={customers:x.customers.map((c,ci)=>{
-  if(!c||typeof c!=='object'||!c.id||!String(c.name||'').trim())throw new Error('কাস্টমার '+(ci+1)+'-এর ID বা নাম নেই');
-  const id=String(c.id);if(ids.has(id))throw new Error('একই Customer ID একাধিকবার আছে: '+id);ids.add(id);
-  const catalog=Array.isArray(c.catalog)?c.catalog.map((p,pi)=>{
-   if(!p||!p.id||!String(p.name||'').trim())throw new Error(id+' এর পণ্য '+(pi+1)+'-এ ID বা নাম নেই');
-   const price=Number(p.price);if(!Number.isSafeInteger(price)||price<0)throw new Error(id+' এর '+p.name+' পণ্যের মূল্য সঠিক নয়');
-   return {...p,id:String(p.id),name:String(p.name),price,active:p.active!==false};
-  }):[];
-  const productIds=new Set(catalog.map(p=>p.id));
-  const invoices=Array.isArray(c.invoices)?c.invoices.map((v,vi)=>{
-   if(!v||!v.id||!Array.isArray(v.items))throw new Error(id+' এর চালান '+(vi+1)+' সঠিক নয়');
-   const items=v.items.map((it,ii)=>{
-    const qty=Number(it.qty),unit=Number(it.unit);
-    if(!Number.isSafeInteger(qty)||qty<1||!Number.isSafeInteger(unit)||unit<0)throw new Error(v.id+' এর পণ্য '+(ii+1)+'-এর পরিমাণ/দাম সঠিক নয়');
-    return {...it,productId:String(it.productId||''),nameAtSale:String(it.nameAtSale||catalog.find(p=>p.id===String(it.productId))?.name||'পণ্য'),qty,unit,note:String(it.note||'')};
-   });
-   const calculated=items.reduce((a,it)=>a+it.qty*it.unit,0);
-   if(!Number.isSafeInteger(calculated))throw new Error(v.id+' এর মোট হিসাব সীমা অতিক্রম করেছে');
-   // Recalculate from line items to prevent inconsistent stored invoice totals.
-   return {...v,id:String(v.id),date:String(v.date||''),items,total:calculated,note:String(v.note||'')};
-  }):[];
-  const payments=Array.isArray(c.payments)?c.payments.map((v,pi)=>{
-   const amount=Number(v.amount);if(!Number.isSafeInteger(amount)||amount<0)throw new Error(id+' এর জমা '+(pi+1)+'-এর অঙ্ক সঠিক নয়');
-   return {...v,amount,date:v.date||null,note:String(v.note||'')};
-  }):[];
-  return {...c,id,name:String(c.name),phone:String(c.phone||''),address:String(c.address||''),catalog,invoices,payments};
- })};
- clean.nextCustomer=Number.isSafeInteger(Number(x.nextCustomer))?Number(x.nextCustomer):clean.customers.length+1;
- return clean;
+
+function invoiceList(c){
+ if(!c.invoices?.length)return'<div class="card empty">এই কাস্টমারের কোনো চালান নেই।</div>';
+ return c.invoices.slice().reverse().map(i=>{
+  const total=Number(i.total??invoiceTotal(i)),paid=invoicePaid(c,i.id),due=total-paid;
+  return `<div class="invoice-card"><div class="invoice-head"><span>${esc(i.id)} · ${esc(i.date||'তারিখ নেই')}</span><span>${money(total)}</span></div><div class="invoice-body"><div class="item-lines">${(i.items||[]).map(x=>`${esc(x.nameAtSale||'পণ্য')} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?` <span class="muted">(${esc(x.note)})</span>`:''}`).join('<br>')}</div>${i.note?`<p class="muted">চালানের নোট: ${esc(i.note)}</p>`:''}<div class="summary"><span>এই চালানে জমা: <strong style="color:#159a70">${money(paid)}</strong></span><span>এই চালানে বকেয়া: <strong style="color:#bd3546">${money(due)}</strong></span></div><div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="invoiceForm('${c.id}','${i.id}')">সম্পাদনা</button><button class="btn small" onclick="printInvoice('${c.id}','${i.id}')">PDF / প্রিন্ট</button><button class="btn small red" onclick="deleteInvoice('${c.id}','${i.id}')">মুছুন</button></div></div></div>`;
+ }).join('');
 }
-function restoreBackupFile(e){
- const f=e.target.files&&e.target.files[0];if(!f)return;
- const reader=new FileReader();
- reader.onload=()=>{
+
+function paymentList(c){let arr=c.payments||[];return`<div class="page-head"><b>পেমেন্ট তালিকা</b><button class="btn primary" onclick="paymentForm('${c.id}')">＋ নতুন জমা</button></div>${arr.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>যে চালানের বিপরীতে</th><th>নোট</th><th>অ্যাকশন</th></tr></thead><tbody>${arr.map((p,n)=>`<tr><td>${esc(p.date||'তারিখ উল্লেখ নেই')}</td><td style="color:#159a70;font-weight:800">${money(p.amount)}</td><td>${esc(p.invoiceId||'পুরোনো / অনির্ধারিত জমা')}</td><td>${esc(p.note||'—')}</td><td><button class="btn small" onclick="paymentForm('${c.id}',${n})">সম্পাদনা</button> <button class="btn small red" onclick="deletePayment('${c.id}',${n})">মুছুন</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">কোনো পেমেন্ট নেই।</div>'}`}
+
+function catalogList(c){return`<div class="page-head"><b>এই কাস্টমারের নির্ধারিত পণ্য ও মূল্য</b><button class="btn primary" onclick="catalogForm('${c.id}')">＋ পণ্য যোগ</button></div>${c.catalog?.length?`<div class="table-wrap"><table><thead><tr><th>পণ্যের নাম</th><th>মূল্য</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody>${c.catalog.map((p,n)=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.active===false?'বন্ধ':'সক্রিয়'}</td><td><button class="btn small" onclick="catalogForm('${c.id}',${n})">সম্পাদনা</button> <button class="btn small red" onclick="deleteCatalog('${c.id}',${n})">মুছুন</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">কোনো পণ্য যোগ করা হয়নি।</div>'}`}
+function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function customerForm(id=''){let c=id?db.customers.find(x=>x.id===id):{name:'',phone:'',address:''};showModal(id?'কাস্টমার তথ্য সম্পাদনা':'নতুন কাস্টমার যোগ',`<form onsubmit="saveCustomer(event,'${id}')"><div class="form-grid"><div class="field"><label>কাস্টমারের নাম *</label><input id="fName" required value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="fPhone" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="fAddress" rows="2">${esc(c.address)}</textarea></div></div><div class="btn-row" style="margin-top:18px"><button class="btn primary">সংরক্ষণ</button></div></form>`)}
+function saveCustomer(e,id){e.preventDefault();let c=id?db.customers.find(x=>x.id===id):null;if(!c){c={id:'C-'+String(db.nextCustomer++).padStart(5,'0'),catalog:[],invoices:[],payments:[]};db.customers.push(c)}c.name=$('fName').value.trim();c.phone=$('fPhone').value.trim();c.address=$('fAddress').value.trim();save();closeModal();toast('কাস্টমার সংরক্ষণ হয়েছে');render();if(id)openCustomer(id)}
+function invoiceForm(cid,iid=''){let c=db.customers.find(x=>x.id===cid),old=iid?c.invoices.find(x=>x.id===iid):null;let rows=old?.items||[{productId:'',nameAtSale:'',qty:1,unit:0,note:''}];showModal(old?'চালান সম্পাদনা':'নতুন চালান তৈরি',`<form onsubmit="saveInvoice(event,'${cid}','${iid}')"><div class="form-grid"><div class="field"><label>চালান তারিখ</label><input type="date" id="invDate" value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class="field"><label>নোট</label><input id="invNote" value="${esc(old?.note||'')}"></div></div><div id="invRows">${rows.map((r,n)=>invoiceRow(c,r,n)).join('')}</div><button type="button" class="btn" onclick="addInvoiceRow('${cid}')">＋ পণ্য যোগ করুন</button><div class="summary"><span>মোট: <strong id="invTotal">${money(invoiceTotal({items:rows}))}</strong></span></div><div class="btn-row" style="margin-top:16px"><button class="btn primary">চালান সংরক্ষণ</button></div></form>`)}
+function invoiceRow(c,r,n){return`<div class="form-grid inv-row" style="border-top:1px solid #e7edf2;padding:10px 0"><div class="field"><label>পণ্য</label><select class="i-product" onchange="chooseProduct(this)"><option value="">পণ্য নির্বাচন</option>${(c.catalog||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)}</option>`).join('')}</select><input class="i-name" placeholder="পণ্যের নাম" value="${esc(r.nameAtSale)}" style="margin-top:5px"></div><div class="field"><label>পরিমাণ ও একক মূল্য</label><div style="display:flex;gap:6px"><input class="i-qty" type="number" min="0.01" step="any" value="${r.qty}" oninput="calcInvoiceForm()" placeholder="Qty"><input class="i-unit" type="number" min="0" step="any" value="${poishaToTaka(r.unit)}" oninput="calcInvoiceForm()" placeholder="একক মূল্য (টাকা)"></div><input class="i-note" placeholder="পণ্যের সংক্ষিপ্ত নোট (ঐচ্ছিক)" value="${esc(r.note||'')}" style="margin-top:5px"><button type="button" class="btn small red" onclick="this.closest('.inv-row').remove();calcInvoiceForm()">লাইন বাদ দিন</button></div></div>`}
+function addInvoiceRow(cid){let c=db.customers.find(x=>x.id===cid);$('invRows').insertAdjacentHTML('beforeend',invoiceRow(c,{productId:'',nameAtSale:'',qty:1,unit:0},0))}
+function chooseProduct(sel){let row=sel.closest('.inv-row'),c=db.customers.find(x=>x.id===currentCustomerId)||db.customers.find(x=>x.catalog?.some(p=>p.id===sel.value));let p=c?.catalog?.find(p=>p.id===sel.value);if(p){row.querySelector('.i-name').value=p.name;row.querySelector('.i-unit').value=poishaToTaka(p.price)}calcInvoiceForm()}
+function calcInvoiceForm(){let total=0;document.querySelectorAll('.inv-row').forEach(r=>total+=(+r.querySelector('.i-qty').value||0)*takaToPoisha(r.querySelector('.i-unit').value));let el=$('invTotal');if(el)el.textContent=money(total)}
+function saveInvoice(e,cid,iid){e.preventDefault();if(iid&&!confirm('এই সংরক্ষিত চালানের তথ্য পরিবর্তন করতে নিশ্চিত?'))return;let c=db.customers.find(x=>x.id===cid),items=[...document.querySelectorAll('.inv-row')].map(r=>({productId:r.querySelector('.i-product').value,nameAtSale:r.querySelector('.i-name').value.trim(),qty:+r.querySelector('.i-qty').value||0,unit:takaToPoisha(r.querySelector('.i-unit').value),note:r.querySelector('.i-note')?.value||''})).filter(x=>x.nameAtSale&&x.qty>0);if(!items.length){alert('অন্তত একটি পণ্য যোগ করুন');return}let inv={id:iid||nextInvoiceId(c),date:$('invDate').value,items,total:items.reduce((s,x)=>s+x.qty*x.unit,0),note:$('invNote').value};if(iid){let n=c.invoices.findIndex(x=>x.id===iid);c.invoices[n]=inv}else c.invoices.push(inv);save();closeModal();detailTab='invoices';customerDetail();toast('চালান সংরক্ষণ হয়েছে')}
+function nextInvoiceId(c){let n=1;while(c.invoices.some(i=>i.id==='INV-'+String(n).padStart(6,'0')))n++;return'INV-'+String(n).padStart(6,'0')}
+function deleteInvoice(cid,iid){let c=db.customers.find(x=>x.id===cid);if(!c)return;const linked=(c.payments||[]).filter(p=>p.invoiceId===iid);if(!confirm('এই চালানটি মুছে ফেলবেন?'+(linked.length?' এর সঙ্গে যুক্ত '+linked.length+'টি জমার রেকর্ড মুছে যাবে না; সেগুলো অনির্ধারিত জমা হিসেবে থাকবে।':'')))return;if(linked.length)linked.forEach(p=>p.invoiceId='');c.invoices=c.invoices.filter(i=>i.id!==iid);save();detailTab='invoices';customerDetail()}
+function paymentForm(cid,index=null){
+ let c=db.customers.find(x=>x.id===cid),p=index!==null?c.payments[index]:{date:new Date().toISOString().slice(0,10),amount:'',note:'',invoiceId:''};
+ const options=(c.invoices||[]).slice().reverse().map(i=>`<option value="${esc(i.id)}" ${p.invoiceId===i.id?'selected':''}>${esc(i.id)} · ${esc(i.date||'তারিখ নেই')} · ${money(i.total??invoiceTotal(i))}</option>`).join('');
+ showModal(index!==null?'পেমেন্ট সম্পাদনা':'নতুন পেমেন্ট জমা',`<form onsubmit="savePayment(event,'${cid}',${index===null?'null':index})"><div class="form-grid"><div class="field"><label>তারিখ</label><input id="payDate" type="date" value="${p.date||''}"></div><div class="field"><label>জমার পরিমাণ (টাকা) *</label><input id="payAmount" type="number" min="0.01" step="0.01" required value="${poishaToTaka(p.amount)}"></div><div class="field full"><label>কোন চালানের বিপরীতে জমা? *</label><select id="payInvoice" ${c.invoices.length?'required':''}><option value="">চালান নির্বাচন করুন</option>${options}</select><small class="muted">এই জমা নির্বাচিত চালানের হিসাবের সঙ্গে যুক্ত হবে। পুরোনো যেসব জমার চালান নির্দিষ্ট নেই, সেগুলো আগের মতোই অনির্ধারিত থাকবে।</small></div><div class="field full"><label>নোট / পেমেন্ট মাধ্যম</label><input id="payNote" value="${esc(p.note||'')}"></div></div><div class="btn-row" style="margin-top:18px"><button class="btn primary">সংরক্ষণ</button></div></form>`);
+}
+function savePayment(e,cid,index){
+ e.preventDefault();let c=db.customers.find(x=>x.id===cid),invoiceId=$('payInvoice').value;
+ if(c.invoices.length&&!invoiceId){alert('অনুগ্রহ করে জমাটি যে চালানের বিপরীতে দেওয়া হয়েছে, সেই চালান নির্বাচন করুন।');return}
+ let p={date:$('payDate').value||null,amount:takaToPoisha($('payAmount').value),note:$('payNote').value,invoiceId};
+ if(index===null)c.payments.push(p);else{if(!confirm('এই সংরক্ষিত জমার তথ্য পরিবর্তন করতে নিশ্চিত?'))return;c.payments[index]=p;}
+ save();closeModal();detailTab='invoices';customerDetail();toast('পেমেন্ট সংরক্ষণ হয়েছে');
+}
+
+function deletePayment(cid,n){if(!confirm('এই পেমেন্টটি মুছে ফেলবেন? এই পরিবর্তনের ফলে কাস্টমারের বকেয়া পুনরায় হিসাব হবে।'))return;let c=db.customers.find(x=>x.id===cid);if(!c||!c.payments[n])return;c.payments.splice(n,1);save();detailTab='invoices';customerDetail()}
+function catalogForm(cid,index=null){let c=db.customers.find(x=>x.id===cid),p=index!==null?c.catalog[index]:{name:'',price:'',active:true};showModal(index!==null?'পণ্য সম্পাদনা':'কাস্টমার পণ্য যোগ',`<form onsubmit="saveCatalog(event,'${cid}',${index===null?'null':index})"><div class="form-grid"><div class="field"><label>পণ্যের নাম *</label><input id="pName" required value="${esc(p.name)}"></div><div class="field"><label>একক মূল্য *</label><input id="pPrice" type="number" min="0" required value="${poishaToTaka(p.price)}"></div></div><div class="btn-row" style="margin-top:18px"><button class="btn primary">সংরক্ষণ</button></div></form>`)}
+function saveCatalog(e,cid,index){e.preventDefault();let c=db.customers.find(x=>x.id===cid),p={id:index===null?'P-'+Date.now().toString(36):c.catalog[index].id,name:$('pName').value.trim(),price:takaToPoisha($('pPrice').value),active:true};if(index===null)c.catalog.push(p);else c.catalog[index]={...c.catalog[index],...p};save();closeModal();detailTab='catalog';customerDetail()}
+function deleteCatalog(cid,n){if(!confirm('এই পণ্যটি তালিকা থেকে মুছবেন?'))return;db.customers.find(x=>x.id===cid).catalog.splice(n,1);save();customerDetail()}
+function productsPage(){let all=[];db.customers.forEach(c=>(c.catalog||[]).forEach(p=>all.push({...p,customer:c.name,cid:c.id})));$('main').innerHTML=`<div class="page-head"><div><div class="page-title">Products</div><div class="muted">কাস্টমারভিত্তিক পণ্যের তালিকা ও মূল্য</div></div><button class="btn primary" onclick="go('customers')">কাস্টমার নির্বাচন করে পণ্য যোগ</button></div><div class="card"><div class="muted" style="margin-bottom:12px">এই সংস্করণে পণ্যের মূল্য প্রতিটি কাস্টমারের আলাদা ক্যাটালগে সংরক্ষিত থাকে।</div><div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>কাস্টমার</th><th>মূল্য</th><th>অবস্থা</th><th></th></tr></thead><tbody>${all.map(p=>`<tr><td>${esc(p.name)}</td><td><span class="link" onclick="openCustomer('${p.cid}')">${esc(p.customer)}</span></td><td>${money(p.price)}</td><td>${p.active===false?'বন্ধ':'সক্রিয়'}</td><td><button class="btn small" onclick="openCustomer('${p.cid}');detailTab='catalog'">দেখুন</button></td></tr>`).join('')}</tbody></table></div></div>`}
+let reportPreset='7', reportFrom='', reportTo='';
+function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function reportBounds(){
+ const today=new Date(),end=reportTo||isoDate(today);
+ let start=reportFrom;
+ if(reportPreset!=='custom'&&!start&&reportPreset!=='all'){const n=Number(reportPreset);const d=new Date(today);d.setDate(d.getDate()-(n-1));start=isoDate(d)}
+ if(reportPreset==='all')start='';
+ return {start,end:reportPreset==='all'?'9999-12-31':end};
+}
+function reportsPage(){
+ const overall=db.customers.reduce((a,c)=>{let t=totals(c);a.billed+=t.billed;a.paid+=t.paid;a.due+=t.due;a.invoices+=c.invoices.length;return a},{billed:0,paid:0,due:0,invoices:0});
+ const bounds=reportBounds(), entries=[];
+ db.customers.forEach(c=>{
+  (c.invoices||[]).forEach(i=>{const d=i.date||'';if((!bounds.start||d>=bounds.start)&&d<=bounds.end)entries.push({date:d,type:'sale',customer:c,invoice:i,amount:Number(i.total??invoiceTotal(i))})});
+  (c.payments||[]).forEach((p,n)=>{const d=p.date||'';if((!bounds.start||d>=bounds.start)&&d<=bounds.end)entries.push({date:d,type:'payment',customer:c,payment:p,paymentIndex:n,amount:Number(p.amount||0)})});
+ });
+ entries.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.type==='sale'?-1:1));
+ const sales=entries.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0);
+ const paid=entries.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0);
+ const days=[...new Set(entries.map(x=>x.date||'তারিখ উল্লেখ নেই'))];
+ const rows=entries.map(x=>{
+  const detail=x.type==='sale'?(x.invoice.items||[]).map(it=>`${esc(it.nameAtSale||'পণ্য')} × ${esc(it.qty)}${it.note?' · '+esc(it.note):''}`).join('<br>'):`জমা${x.payment.invoiceId?' · চালান '+esc(x.payment.invoiceId):''}${x.payment.note?' · '+esc(x.payment.note):''}`;
+  return `<tr><td>${esc(x.date||'তারিখ উল্লেখ নেই')}</td><td><button class="customer-name-link link" onclick="openCustomer('${x.customer.id}')">${esc(x.customer.name)}</button><div class="muted">${esc(x.customer.id)} · ${esc(x.customer.phone||'')}</div></td><td>${x.type==='sale'?'চালান':'টাকা জমা'}${x.invoice?`<div class="muted">${esc(x.invoice.id)}</div>`:''}</td><td class="report-description">${detail||'—'}</td><td style="font-weight:800;color:${x.type==='sale'?'#26394b':'#159a70'}">${x.type==='sale'?'+':'−'} ${money(x.amount)}</td></tr>`;
+ }).join('');
+ $('main').innerHTML=`<div class="page-head"><div><div class="page-title">Reports · বিক্রয় ও লেনদেন রিপোর্ট</div><div class="muted">নির্দিষ্ট সময়ের কাস্টমার কেনাকাটা, চালান ও জমার বিস্তারিত</div></div><button class="btn" onclick="exportBackup()">📥 ডেটা ব্যাকআপ</button></div>
+ <div class="stats"><div class="stat"><div class="label">মোট কাস্টমার</div><div class="value">${db.customers.length}</div></div><div class="stat"><div class="label">সর্বমোট চালান</div><div class="value">${overall.invoices}</div></div><div class="stat"><div class="label">সর্বমোট বিক্রয়</div><div class="value">${money(overall.billed)}</div></div><div class="stat"><div class="label">সর্বমোট বকেয়া</div><div class="value" style="color:#c43c4c">${money(overall.due)}</div></div></div>
+ <div class="card" style="margin-top:16px"><div class="page-head"><h3 style="margin:0">রিপোর্টের সময়সীমা নির্বাচন</h3><span class="muted">${bounds.start?bounds.start+' থেকে ':''}${bounds.end==='9999-12-31'?'সকল সময়':bounds.end}</span></div>
+ <div class="report-controls"><div class="field"><label>সময়কাল</label><select id="reportPreset" onchange="reportPreset=this.value;reportFrom='';reportTo='';reportsPage()"><option value="5" ${reportPreset==='5'?'selected':''}>শেষ ৫ দিন</option><option value="7" ${reportPreset==='7'?'selected':''}>শেষ ৭ দিন</option><option value="28" ${reportPreset==='28'?'selected':''}>শেষ ২৮ দিন</option><option value="30" ${reportPreset==='30'?'selected':''}>শেষ ৩০ দিন</option><option value="custom" ${reportPreset==='custom'?'selected':''}>নির্দিষ্ট তারিখ</option><option value="all" ${reportPreset==='all'?'selected':''}>সকল সময়</option></select></div><div class="field"><label>শুরুর তারিখ</label><input type="date" value="${reportFrom}" onchange="reportFrom=this.value;reportPreset='custom';reportsPage()"></div><div class="field"><label>শেষ তারিখ</label><input type="date" value="${reportTo}" onchange="reportTo=this.value;reportPreset='custom';reportsPage()"></div><button class="btn primary" onclick="reportPreset='7';reportFrom='';reportTo='';reportsPage()">শেষ ৭ দিন</button></div></div>
+ <div class="stats"><div class="stat"><div class="label">নির্বাচিত সময়ে বিক্রয়</div><div class="value">${money(sales)}</div></div><div class="stat"><div class="label">নির্বাচিত সময়ে জমা</div><div class="value" style="color:#159a70">${money(paid)}</div></div><div class="stat"><div class="label">লেনদেন সংখ্যা</div><div class="value">${entries.length}</div></div><div class="stat"><div class="label">লেনদেনের দিন</div><div class="value">${days.length}</div></div></div>
+ <div class="card" style="margin-top:16px"><div class="page-head"><h3 style="margin:0">দিনভিত্তিক কাস্টমার লেনদেন</h3><span class="muted">${entries.length}টি রেকর্ড</span></div>${entries.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>ধরন / চালান</th><th>পণ্য / বিবরণ</th><th>টাকার পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">এই সময়সীমায় কোনো চালান বা জমার তথ্য পাওয়া যায়নি।</div>'}</div>
+ <div class="card"><h3>কাস্টমারভিত্তিক বর্তমান বকেয়া</h3>${customerTable(db.customers.slice().sort((a,b)=>totals(b).due-totals(a).due))}</div>`;
+}
+
+function shopPage(){$('main').innerHTML=`<div class="page-head"><div><div class="page-title">Shop Settings</div><div class="muted">দোকানের তথ্য ও ডেটা সুরক্ষা</div></div></div><div class="card"><h3>দোকানের তথ্য</h3><p><b>GLOBAL SHOP BD 24</b></p><p class="muted">Website: agroshopbd.com</p><p class="muted">Customer Ledger Pro — Local data storage</p></div><div class="card"><h3>ডেটা সুরক্ষা</h3><p class="muted">Auto-save ON — প্রতিটি পরিবর্তন ব্রাউজারের Local Storage এবং IndexedDB-তে অটো-সেভ হয়। সর্বশেষ ৩০টি লোকাল স্ন্যাপশট রাখা হয়।</p><div class="btn-row"><button class="btn primary" onclick="exportBackup()">📥 Backup Download</button><button class="btn" onclick="openBackup()">📤 Backup Import</button><button class="btn" onclick="chooseBackupFolder()">📁 অটো ব্যাকআপ ফোল্ডার সেট করুন</button><button class="btn" onclick="openLegacy()">পুরোনো Invoice History</button><button class="btn" onclick="openRisk()">Risk Customer তালিকা</button></div><p class="muted" style="margin-top:12px">ফোল্ডার ব্যাকআপের জন্য Chrome/Edge-এর Desktop সংস্করণে ফোল্ডার অনুমতি দিন।</p></div>`}
+function normalizeSearchText(value){
+ const digits={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+ let t=String(value||'').replace(/[০-৯]/g,d=>digits[d]).toLocaleLowerCase();
+ const m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(m)t+=' '+m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ return t;
+}
+function searchHaystack(c){
+ const bits=[c.name,c.id,c.phone,c.address];
+ (c.invoices||[]).forEach(i=>{bits.push(i.id,i.date,i.note);(i.items||[]).forEach(x=>bits.push(x.nameAtSale,x.note))});
+ (c.payments||[]).forEach(x=>bits.push(x.date,x.note));
+ (c.catalog||[]).forEach(x=>bits.push(x.name));
+ return bits.join(' ').toLocaleLowerCase();
+}
+function globalSearch(v){
+ searchText=v;const box=$('searchSuggestions');if(!box)return;
+ const q=normalizeSearchText(String(v||'').trim());
+ if(!q){box.classList.remove('show');box.innerHTML='';return}
+ const results=[];
+ db.customers.forEach(c=>{
+  if(normalizeSearchText(searchHaystack(c)).includes(q)){
+   const inv=(c.invoices||[]).find(i=>String(i.id||'').toLowerCase().includes(q)||String(i.date||'').includes(q));
+   const prod=(c.invoices||[]).flatMap(i=>i.items||[]).find(x=>normalizeSearchText(x.nameAtSale).includes(q))||(c.catalog||[]).find(x=>normalizeSearchText(x.name).includes(q));
+   const kind=inv?'চালান / তারিখ':prod?'পণ্য':'কাস্টমার';
+   const detail=[c.id,c.phone,c.address,inv?.id,inv?.date,prod?.nameAtSale].filter(Boolean).join(' · ');
+   results.push({c,kind,detail});
+  }
+ });
+ box.innerHTML=results.slice(0,15).map(r=>`<button type="button" class="search-result" data-customer="${esc(r.c.id)}" onclick="selectSearchResult('${r.c.id}')"><span><b>${esc(r.c.name)}</b><small>${esc(r.detail)}</small></span><span class="search-kind">${r.kind}</span></button>`).join('')||'<div class="empty" style="padding:16px">কোনো মিল পাওয়া যায়নি।</div>';
+ box.classList.add('show');
+}
+function selectSearchResult(id){$('searchSuggestions')?.classList.remove('show');$('globalSearch').value='';searchText='';openCustomer(id)}
+function globalSearchKey(e){if(e.key==='Escape'){$('searchSuggestions')?.classList.remove('show');e.target.blur()}else if(e.key==='Enter'){const first=$('searchSuggestions')?.querySelector('[data-customer]');if(first)selectSearchResult(first.dataset.customer)}}
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$('searchSuggestions')?.classList.remove('show')});
+
+function openBackup(){showModal('Backup & Restore',`<p class="muted">আপনার JSON ব্যাকআপ Import করলে এই অ্যাপের কাস্টমার, পণ্য, চালান ও পেমেন্ট তথ্য প্রতিস্থাপিত হবে। Import-এর আগে বর্তমান ডেটার একটি Backup ডাউনলোড করে রাখুন।</p><div class="btn-row" style="margin:15px 0"><button class="btn primary" onclick="exportBackup()">📥 এখনই ব্যাকআপ ডাউনলোড</button><button class="btn" onclick="$('backupFile').click()">📤 JSON Backup Import</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></div><p class="muted">সমর্থিত: V5/V6 Customer Ledger JSON Backup এবং V7/V8 Backup।</p>`)}
+function exportBackup(){let out={app:'Global Shop BD 24 Customer Ledger Pro',version:8,exportedAt:new Date().toISOString(),customers:db.customers,nextCustomer:db.nextCustomer,legacy:db.legacy};let blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Global-Shop-BD-24-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup ডাউনলোড শুরু হয়েছে')}
+function importBackup(e){
+ const f=e.target.files?.[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{
   try{
-   const imported=normalizeImportedBackup(JSON.parse(reader.result));
-   const customerCount=imported.customers.length;
-   const invoiceCount=imported.customers.reduce((n,c)=>n+c.invoices.length,0);
-   const paymentCount=imported.customers.reduce((n,c)=>n+c.payments.length,0);
-   if(!confirm('ব্যাকআপে '+customerCount+' জন কাস্টমার, '+invoiceCount+'টি চালান এবং '+paymentCount+'টি জমার রেকর্ড পাওয়া গেছে।\\nবর্তমান ডেটা প্রতিস্থাপন হবে। আগে বর্তমান JSON ব্যাকআপ ডাউনলোড করে নিতে চান?\\nOK চাপলে রিস্টোর হবে।'))return;
-   // Preserve the currently open database as a downloadable safety copy before replacing it.
-   if(db&&Array.isArray(db.customers))backup();
-   db=imported;current=db.customers[0]?.id||null;draft=[];editingInvoiceId=null;
-   save();navView('customers');renderCustomers();
-   if(current){select(current);document.getElementById('customerWorkspace').classList.add('account-open')}
-   else{document.getElementById('account').classList.add('hidden');document.getElementById('empty').classList.remove('hidden')}
-   alert('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে।\\nকাস্টমার: '+customerCount+'\\nচালান: '+invoiceCount+'\\nজমা: '+paymentCount+'\\nসব পণ্যের কাস্টমারভিত্তিক দাম ও লেনদেন সংরক্ষিত হয়েছে।');
-  }catch(err){alert('ব্যাকআপ গ্রহণ করা যায়নি: '+(err&&err.message?err.message:'JSON ফাইলটি পড়া যাচ্ছে না'))}
+   let x=JSON.parse(r.result);
+   if(x?.data&&typeof x.data==='object')x=x.data;
+   if(x?.db&&typeof x.db==='object')x=x.db;
+   if(x?.backup&&typeof x.backup==='object')x=x.backup;
+   if(Array.isArray(x))x={customers:x};
+   if(!x||!Array.isArray(x.customers))throw new Error('কাস্টমার তালিকা পাওয়া যায়নি');
+   const ids=new Set();
+   const customers=x.customers.map((c,ci)=>{
+    if(!c||!c.id||!String(c.name||'').trim())throw new Error('কাস্টমার '+(ci+1)+'-এর তথ্য অসম্পূর্ণ');
+    if(ids.has(String(c.id)))throw new Error('একই Customer ID একাধিকবার আছে: '+c.id);ids.add(String(c.id));
+    const catalog=(Array.isArray(c.catalog)?c.catalog:[]).map(p=>({...p,id:String(p.id||''),name:String(p.name||''),price:Number(p.price)||0,active:p.active!==false}));
+    const invoices=(Array.isArray(c.invoices)?c.invoices:[]).map(i=>{
+     const items=(Array.isArray(i.items)?i.items:[]).map(it=>({...it,qty:Number(it.qty)||0,unit:Number(it.unit)||0,nameAtSale:String(it.nameAtSale||'পণ্য'),note:String(it.note||'')}));
+     const total=Math.round(items.reduce((sum,it)=>sum+it.qty*it.unit,0));
+     return {...i,id:String(i.id||''),date:String(i.date||''),items,total,note:String(i.note||'')};
+    });
+    const payments=(Array.isArray(c.payments)?c.payments:[]).map(p=>({...p,amount:Number(p.amount)||0,date:p.date||null,note:String(p.note||'')}));
+    return {...c,id:String(c.id),name:String(c.name),phone:String(c.phone||''),address:String(c.address||''),catalog,invoices,payments};
+   });
+   if(!confirm('ব্যাকআপ Import করলে বর্তমান Customer Ledger-এর ডেটা প্রতিস্থাপিত হবে। আগে বর্তমান ডেটার Backup ডাউনলোড করেছেন তো?'))return;
+   db.customers=customers;db.nextCustomer=Number(x.nextCustomer||x.next_customer)||customers.length+1;
+   if(x.legacy)db.legacy={...db.legacy,...x.legacy};
+   save();closeModal();currentCustomerId=null;searchText='';go('customers');toast('Backup সফলভাবে Import হয়েছে · '+customers.length+' জন কাস্টমার');
+  }catch(err){alert('Backup Import করা যায়নি: '+(err.message||'ফাইলটি সঠিক নয়।'))}
   finally{e.target.value=''}
  };
- reader.onerror=()=>{alert('ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।');e.target.value=''};
- reader.readAsText(f);
+ r.readAsText(f);
 }
-init();autoBackupOnStartup();
-function updateConnectionStatus(){const el=document.getElementById('connectionStatus');if(el)el.textContent=navigator.onLine?'● Online · Local save':'● Offline · Local save';}
-window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
-</script></body></html>
+
+function printInvoice(cid,iid){
+ let c=db.customers.find(x=>x.id===cid),i=c?.invoices.find(x=>x.id===iid);if(!c||!i)return;
+ let paid=invoicePaid(c,i.id),total=Number(i.total??invoiceTotal(i)),due=total-paid,w=window.open('','_blank');
+ if(!w){alert('পপ-আপ ব্লক হয়েছে।');return}
+ w.document.write(`<html lang="bn"><meta charset="utf-8"><title>${esc(i.id)}</title><style>body{font-family:Arial,"Noto Sans Bengali",sans-serif;padding:28px;color:#172334}h2{text-align:center;margin-bottom:4px}.muted{color:#667788}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ccc;padding:9px;text-align:left}th{background:#f0f5f9}.right{text-align:right}.summary{margin-top:20px;text-align:right;line-height:1.9}.note{padding:10px;background:#fff8e6;margin-top:12px}</style><h2>GLOBAL SHOP BD 24</h2><p style="text-align:center">সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p><hr><p>কাস্টমার: ${esc(c.name)} | ${esc(c.phone)} | ${esc(c.address)}</p><p>চালান: ${esc(i.id)} | তারিখ: ${esc(i.date)}</p><table><tr><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr>${i.items.map(x=>`<tr><td>${esc(x.nameAtSale)}${x.note?`<br><small>নোট: ${esc(x.note)}</small>`:''}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.qty*x.unit)}</td></tr>`).join('')}</table>${i.note?`<div class="note">চালানের নোট: ${esc(i.note)}</div>`:''}<div class="summary"><div>সর্বমোট: <b>${money(total)}</b></div><div>এই চালানে জমা: <b>${money(paid)}</b></div><div>এই চালানে বকেয়া: <b>${money(due)}</b></div></div><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+function printCustomerStatement(cid){
+ const c=db.customers.find(x=>x.id===cid);if(!c)return;
+ const t=totals(c),invoices=(c.invoices||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const invoiceHtml=invoices.map((i,n)=>`<section><h3>${esc(i.id)} · ${esc(i.date||'তারিখ নেই')}</h3><table><tr><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr>${(i.items||[]).map(x=>`<tr><td>${esc(x.nameAtSale)}${x.note?`<br><small>নোট: ${esc(x.note)}</small>`:''}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.qty*x.unit)}</td></tr>`).join('')}</table><p>চালান মোট: <b>${money(i.total??invoiceTotal(i))}</b> · জমা: <b>${money(invoicePaid(c,i.id))}</b> · বকেয়া: <b>${money(invoiceDue(c,i))}</b>${i.note?`<br>নোট: ${esc(i.note)}`:''}</p></section>`).join('');
+ const paymentHtml=(c.payments||[]).map(p=>`<tr><td>${esc(p.date||'তারিখ উল্লেখ নেই')}</td><td>${esc(p.invoiceId||'অনির্ধারিত')}</td><td>${esc(p.note||'—')}</td><td>${money(p.amount)}</td></tr>`).join('');
+ const w=window.open('','_blank');if(!w){alert('পপ-আপ ব্লক হয়েছে।');return}
+ w.document.write(`<html lang="bn"><meta charset="utf-8"><title>${esc(c.name)} - Ledger Statement</title><style>body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172334;padding:28px}header{border-bottom:3px solid #1479aa;padding-bottom:14px;margin-bottom:18px}h1{font-size:23px;margin:0}h2{font-size:18px;margin-top:24px;color:#155f8c}h3{font-size:15px;background:#f1f6fa;padding:8px}table{width:100%;border-collapse:collapse;margin:10px 0 16px}td,th{border:1px solid #d4dde5;padding:7px;text-align:left;font-size:12px}th{background:#f1f5f8}.sum{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ddd}.due{font-size:18px;color:#b42332;font-weight:bold}@media print{body{padding:12mm}section{break-inside:avoid}}</style><header><h1>GLOBAL SHOP BD 24</h1><p>কাস্টমার লেজার স্টেটমেন্ট · সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p></header><p><b>কাস্টমার:</b> ${esc(c.name)} · <b>ID:</b> ${esc(c.id)}<br><b>মোবাইল:</b> ${esc(c.phone||'—')}<br><b>ঠিকানা:</b> ${esc(c.address||'—')}</p><h2>সম্পূর্ণ বিক্রয় চালান</h2>${invoiceHtml||'<p>কোনো চালান নেই।</p>'}<h2>জমার ইতিহাস</h2><table><tr><th>তারিখ</th><th>চালান</th><th>নোট</th><th>জমা</th></tr>${paymentHtml||'<tr><td colspan="4">কোনো জমা নেই।</td></tr>'}</table><h2>সারসংক্ষেপ</h2><div class="sum"><span>মোট বিল</span><b>${money(t.billed)}</b></div><div class="sum"><span>মোট জমা</span><b>${money(t.paid)}</b></div><div class="sum due"><span>বর্তমান বকেয়া</span><b>${money(t.due)}</b></div><p style="margin-top:28px;color:#758493;font-size:11px">প্রস্তুতকারক: Global Shop BD 24 · ${new Date().toLocaleDateString('bn-BD')}</p><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+
+function openLegacy(){let h=db.legacy.history||[];showModal('পুরোনো Invoice History',h.length?h.map(x=>`<div class="invoice-card"><div class="invoice-head"><span>${esc(x.serialNo)} · ${esc(x.date)}</span><span>${esc(x.custName)}</span></div><div class="invoice-body">${esc(x.courierId)} · ${esc(x.custPhone)}<p>${esc(x.rawText||'')}</p></div></div>`).join(''):'<div class="empty">পুরোনো Invoice History পাওয়া যায়নি।')}
+function openRisk(){let a=db.legacy.riskCustomers||[];showModal('Risk Customer তালিকা',a.length?a.map(x=>`<div class="invoice-card"><div class="invoice-body"><b>${esc(x.name)}</b> · ${esc(x.phone)}<p>${esc(x.address)}</p><p>${esc(x.reason)}</p></div></div>`).join(''):'<div class="empty">Risk Customer তালিকা খালি।')}
+load();restoreFolderHandle();render();
+</script>
+</body></html>
