@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 @media print{.topbar,.sidebar,.no-print,.modal,#toast{display:none!important}.layout{display:block;margin:0}.main{border:0;padding:0;background:white}.invoice-print{display:block!important}}
 
 /* V8 restored quick product picker */
-.bulk-picker{position:fixed;inset:0;background:#0c20384d;display:none;align-items:center;justify-content:center;padding:18px;z-index:80}
+.bulk-picker{position:fixed;inset:0;background:#0c20384d;display:none;align-items:center;justify-content:center;padding:18px;z-index:10000}
 .bulk-picker.show{display:flex}
 .bulk-picker-box{background:#fff;border-radius:16px;padding:18px;width:min(950px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #10263b40}
 .bulk-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -52,13 +52,40 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 .bulk-picker-table input[type=checkbox]{width:19px;height:19px;accent-color:#138d83}
 @media(max-width:560px){.bulk-picker{padding:7px}.bulk-picker-box{padding:12px;max-height:96vh}.bulk-picker-table th,.bulk-picker-table td{padding:9px 8px}}
 
+
+.bulk-picker-box{width:min(1050px,100%);min-height:min(650px,92vh);display:flex;flex-direction:column}
+.bulk-picker-main{flex:1;min-height:0;overflow:auto}
+.bulk-stepbar{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
+.bulk-step{padding:7px 12px;border-radius:999px;background:#eef3f7;color:#526273;font-size:13px;font-weight:700}
+.bulk-step.active{background:#dff4ef;color:#087e70}
+.bulk-picker-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #e6ebef;padding-top:12px;margin-top:12px}
+.bulk-review-list{display:grid;gap:9px}
+.bulk-review-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1px solid #e1e8ee;border-radius:12px;padding:12px}
+.bulk-review-name{font-weight:700}
+.bulk-review-meta{font-size:12px;color:#667788;margin-top:3px}
+.bulk-qty-controls{display:flex;align-items:center;gap:8px}
+.bulk-qty-controls button{width:34px;height:34px;border:1px solid #d6e0e8;border-radius:9px;background:#f7fafc;font-weight:800;font-size:18px}
+.bulk-qty-controls input{width:66px;text-align:center;padding:8px;border:1px solid #d6e0e8;border-radius:8px}
+.bulk-review-price{font-weight:700;white-space:nowrap}
+@media(max-width:620px){.bulk-review-item{grid-template-columns:1fr auto}.bulk-review-price{grid-column:1/-1}.bulk-picker-box{min-height:94vh}.bulk-picker-footer button{flex:1}}
+
+
+/* Global interface zoom; print output remains at native scale */
+:root{--ui-zoom:.90}
+.topbar,.layout,.modal-box,.bulk-picker-box{zoom:var(--ui-zoom)}
+@media print{.topbar,.layout,.modal-box,.bulk-picker-box{zoom:1!important}}
+.zoom-control{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fbfd;margin:12px 0}
+.zoom-control input{width:100%}.zoom-value{font-weight:800;color:var(--blue);min-width:48px;text-align:right}
+.header-home{font-size:19px;min-width:40px;padding:8px 11px!important}
+.modal-head .modal-close{min-width:38px;padding:7px 10px!important}
+
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="brand" role="button" tabindex="0" title="Dashboard-এ ফিরুন" onclick="go('dashboard')" onkeydown="if(event.key==='Enter'||event.key===' ')go('dashboard')"><svg class="brand-mark"  viewBox="0 0 64 64" fill="none"><path d="M8 29 32 8l24 21M15 26v27h34V26M25 53V36h14v17M22 25h5v6h-5zM37 25h5v6h-5z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M5 57h54" stroke="#1592b5" stroke-width="3"/></svg><div><div class="brand-name">GLOBAL SHOP BD 24</div><div class="brand-sub">CUSTOMER LEDGER PRO</div></div></div>
  <div class="search-wrap"><input id="globalSearch" autocomplete="off" placeholder="গ্রাহক, চালান, তারিখ বা পণ্য খুঁজুন..." oninput="globalSearch(this.value)" onkeydown="globalSearchKey(event)"><div id="searchSuggestions" class="search-suggestions"></div></div>
- <div class="top-actions"><button class="btn primary header-add" onclick="customerForm()">＋ নতুন কাস্টমার যুক্ত করুন</button><button class="icon-btn" onclick="openBackup()" title="সেটিংস ও ব্যাকআপ">⚙</button><div class="avatar" title="Global Shop BD 24">GS</div></div>
+ <div class="top-actions"><button class="btn header-home" onclick="go('dashboard')" title="হোম পেজে যান" aria-label="হোম পেজ">⌂</button><button class="btn primary header-add" onclick="customerForm()">＋ নতুন কাস্টমার যুক্ত করুন</button><button class="icon-btn" onclick="openBackup()" title="সেটিংস ও ব্যাকআপ">⚙</button><div class="avatar" title="Global Shop BD 24">GS</div></div>
 </header>
 <div class="layout">
 <aside class="sidebar">
@@ -73,16 +100,31 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 </aside>
 <main class="main" id="main"></main>
 </div>
-<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">তথ্য</h3><button class="btn red" onclick="closeModal()">✕ বন্ধ</button></div><div id="modalBody"></div></div></div>
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">তথ্য</h3><button class="btn red modal-close" id="modalCloseBtn" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
 
-<div class="bulk-picker" id="bulkPicker" onclick="if(event.target===this)closeBulkPicker()">
+<div class="bulk-picker" id="bulkPicker" onclick="if(event.target===this)bulkBackFromCatalog()">
  <div class="bulk-picker-box">
-  <div class="bulk-picker-head"><h3>এই কাস্টমারের পণ্য নির্বাচন</h3><button class="btn red" type="button" onclick="closeBulkPicker()">✕ বন্ধ</button></div>
-  <div class="muted">প্রোডাক্ট নির্বাচন করে একই সারিতে নোট, এই কাস্টমারের দাম এবং পরিমাণ ঠিক করুন।</div>
-  <input id="bulkSearch" class="bulk-picker-search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." oninput="renderBulkRows()">
-  <div class="bulk-picker-tools"><button class="btn" type="button" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="btn" type="button" onclick="bulkSelectAll(false)">সব বাদ</button></div>
-  <div id="bulkRows"></div>
-  <div class="btn-row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" type="button" onclick="addBulkToInvoice()">নির্বাচিত পণ্য চালানে যোগ করুন</button></div>
+  <div class="bulk-picker-head"><h3 id="bulkPickerTitle">এই কাস্টমারের পণ্য নির্বাচন</h3><button class="btn red" type="button" onclick="closeActiveInvoice()" title="চালান বন্ধ করে কাস্টমার পেজে ফিরুন">✕</button></div>
+  <div class="bulk-stepbar"><span class="bulk-step active" id="bulkStepCatalog">১. পণ্য নির্বাচন</span><span class="bulk-step" id="bulkStepReview">২. নির্বাচিত পণ্য যাচাই</span></div>
+  <div class="bulk-picker-main" id="bulkCatalogPage">
+   <div class="muted">পণ্যের নাম, নোট, এই কাস্টমারের দাম ও পরিমাণ একই সারিতে নির্বাচন করুন।</div>
+   <input id="bulkSearch" class="bulk-picker-search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." oninput="renderBulkRows()">
+   <div class="bulk-picker-tools"><button class="btn" type="button" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="btn" type="button" onclick="bulkSelectAll(false)">সব বাদ</button></div>
+   <div id="bulkRows"></div>
+  </div>
+  <div class="bulk-picker-main" id="bulkReviewPage" style="display:none">
+   <div class="muted" style="margin-bottom:12px">নির্বাচিত পণ্যগুলো এখানে যাচাই করুন। পরিমাণ যোগ-বিয়োগ, দাম পরিবর্তন অথবা পণ্য বাদ দিতে পারবেন।</div>
+   <div id="bulkReviewRows" class="bulk-review-list"></div>
+   <div class="summary" style="margin-top:14px"><span>নির্বাচিত পণ্যের মোট: <strong id="bulkReviewTotal">৳০.০০</strong></span></div>
+  </div>
+  <div class="bulk-picker-footer" id="bulkCatalogFooter">
+   <button class="btn" type="button" onclick="bulkBackFromCatalog()">← পিছনে</button>
+   <button class="btn primary" type="button" onclick="bulkGoReview()">নির্বাচিত পণ্য পর্যালোচনা →</button>
+  </div>
+  <div class="bulk-picker-footer" id="bulkReviewFooter" style="display:none">
+   <button class="btn" type="button" onclick="bulkReturnToCatalog()">＋ আরও পণ্য নির্বাচন</button>
+   <button class="btn primary" type="button" onclick="bulkConfirmToInvoice()">পণ্য নিশ্চিত করুন</button>
+  </div>
  </div>
 </div>
 
@@ -94,6 +136,7 @@ let backupDirectoryHandle=null;
 const OLD={history:'gsbd_invoice_history',seq:'gsbd_seq_number',raw:'gsbd_raw_text',auto:'gsbd_auto_backup_interval',last:'gsbd_last_backup_time',risk:'gsbd_risk_customers'};
 let db={customers:[],nextCustomer:1,legacy:{history:[],sequence:'1035',riskCustomers:[],autoBackupInterval:'0',lastBackupTime:0}};
 let currentPage='customers', currentCustomerId=null, detailTab='invoices', searchText='';
+let activeInvoiceCustomerId=null;
 const $=id=>document.getElementById(id);
 // Stored amounts use poisha: 100 poisha = 1 taka (same as V5 backup format).
 const money=n=>'৳'+(Number(n||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -171,7 +214,7 @@ function customerDetail(){
  if(!c){currentCustomerId=null;customersPage();return}
  let t=totals(c);
  const catalogMode=detailTab==='catalog';
- $('main').innerHTML=`<div class="page-head"><button class="btn" onclick="currentCustomerId=null;customersPage()">← কাস্টমার তালিকা</button><div class="btn-row"><button class="btn" onclick="printCustomerStatement('${c.id}')">📄 সম্পূর্ণ হিস্ট্রি PDF / প্রিন্ট</button><button class="btn" onclick="customerForm('${c.id}')">✎ তথ্য সম্পাদনা</button><button class="btn" onclick="paymentForm('${c.id}')">＋ টাকা জমা</button><button class="btn primary" onclick="invoiceForm('${c.id}')">＋ নতুন চালান</button></div></div>
+ $('main').innerHTML=`<div class="page-head"><button class="btn" onclick="currentCustomerId=null;customersPage()">← কাস্টমার তালিকা</button><div class="btn-row"><button class="btn" onclick="printCustomerStatement('${c.id}')">🖨️ হিস্ট্রি প্রিন্ট</button><button class="btn" onclick="downloadCustomerStatement('${c.id}')">📥 হিস্ট্রি ডাউনলোড</button><button class="btn" onclick="customerForm('${c.id}')">✎ তথ্য সম্পাদনা</button><button class="btn" onclick="paymentForm('${c.id}')">＋ টাকা জমা</button><button class="btn primary" onclick="invoiceForm('${c.id}')">＋ নতুন চালান</button></div></div>
  <div class="customer-head"><div class="customer-avatar">${esc((c.name||'C').slice(0,2).toUpperCase())}</div><div><div class="customer-name">${esc(c.name)}</div><div class="muted">Customer ID: ${esc(c.id)}　 |　 মোবাইল: ${esc(c.phone||'—')}　 |　 ঠিকানা: ${esc(c.address||'—')}</div></div><div class="due-box">বর্তমান বকেয়া <b>${money(t.due)}</b></div></div>
  <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="label">মোট বিল</div><div class="value">${money(t.billed)}</div></div><div class="stat"><div class="label">মোট পরিশোধিত</div><div class="value" style="color:#159a70">${money(t.paid)}</div></div><div class="stat"><div class="label">মোট বকেয়া</div><div class="value" style="color:#c43c4c">${money(t.due)}</div></div></div>
  <div class="page-head" style="margin-top:18px"><div><b>${catalogMode?'কাস্টমারভিত্তিক পণ্য ও নির্ধারিত মূল্য':'সম্পূর্ণ লেনদেনের বিবরণ'}</b><div class="muted">${catalogMode?'এই কাস্টমারের নিজস্ব পণ্যমূল্য':'পুরোনো থেকে সর্বশেষ তারিখ অনুযায়ী চালান ও প্রতিটি জমা একসঙ্গে দেখানো হচ্ছে'}</div></div><div class="btn-row"><button class="btn ${catalogMode?'primary':''}" onclick="detailTab='catalog';customerDetail()">▦ পণ্য মূল্য</button><button class="btn ${!catalogMode?'primary':''}" onclick="detailTab='invoices';customerDetail()">▤ লেনদেন</button></div></div>
@@ -192,7 +235,7 @@ function transactionTimeline(c){
   if(ev.type==='sale'){
    const i=ev.invoice,total=Number(i.total??invoiceTotal(i));running+=total;
    const paid=invoicePaid(c,i.id),due=total-paid;
-   return `<div class="invoice-card"><div class="invoice-head"><span>🧾 ${esc(i.id)} · ${esc(i.date||'তারিখ উল্লেখ নেই')}</span><span>${money(total)}</span></div><div class="invoice-body"><div class="item-lines">${(i.items||[]).map(x=>`${esc(x.nameAtSale||'পণ্য')} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?` <span class="muted">(নোট: ${esc(x.note)})</span>`:''}`).join('<br>')}</div>${i.note?`<p class="muted">চালানের নোট: ${esc(i.note)}</p>`:''}<div class="summary"><span>এই চালানে জমা: <strong style="color:#159a70">${money(paid)}</strong></span><span>এই চালানে বকেয়া: <strong style="color:#bd3546">${money(due)}</strong></span></div><div class="btn-row no-print" style="margin-top:10px"><button class="btn small" onclick="invoiceForm('${c.id}','${i.id}')">সম্পাদনা</button><button class="btn small" onclick="printInvoice('${c.id}','${i.id}')">PDF / প্রিন্ট</button><button class="btn small red" onclick="deleteInvoice('${c.id}','${i.id}')">মুছুন</button></div></div></div>`;
+   return `<div class="invoice-card"><div class="invoice-head"><span>🧾 ${esc(i.id)} · ${esc(i.date||'তারিখ উল্লেখ নেই')}</span><span>${money(total)}</span></div><div class="invoice-body"><div class="item-lines">${(i.items||[]).map(x=>`${esc(x.nameAtSale||'পণ্য')} — ${x.qty} × ${money(x.unit)} = ${money(x.qty*x.unit)}${x.note?` <span class="muted">(নোট: ${esc(x.note)})</span>`:''}`).join('<br>')}</div>${i.note?`<p class="muted">চালানের নোট: ${esc(i.note)}</p>`:''}<div class="summary"><span>এই চালানে জমা: <strong style="color:#159a70">${money(paid)}</strong></span><span>এই চালানে বকেয়া: <strong style="color:#bd3546">${money(due)}</strong></span></div><div class="btn-row no-print" style="margin-top:10px"><button class="btn small" onclick="invoiceForm('${c.id}','${i.id}')">সম্পাদনা</button><button class="btn small" onclick="printInvoice('${c.id}','${i.id}')">🖨️ প্রিন্ট</button><button class="btn small" onclick="downloadInvoice('${c.id}','${i.id}')">📥 ডাউনলোড</button><button class="btn small red" onclick="deleteInvoice('${c.id}','${i.id}')">মুছুন</button></div></div></div>`;
   }
   const p=ev.payment;running-=Number(p.amount||0);
   return `<div class="invoice-card" style="border-left:4px solid #16a477"><div class="invoice-head" style="background:#effaf4"><span>৳ টাকা জমা · ${esc(p.date||'তারিখ উল্লেখ নেই')}</span><strong style="color:#16835e">− ${money(p.amount)}</strong></div><div class="invoice-body"><div class="muted">${p.invoiceId?'চালান: '+esc(p.invoiceId):'পুরোনো / অনির্ধারিত জমা'}${p.note?' · '+esc(p.note):''}</div><div class="btn-row no-print" style="margin-top:10px"><button class="btn small" onclick="paymentForm('${c.id}',${ev.index})">✎ জমা সম্পাদনা</button><button class="btn small red" onclick="deletePayment('${c.id}',${ev.index})">× জমা মুছুন</button></div></div></div>`;
@@ -211,23 +254,103 @@ function paymentList(c){let arr=c.payments||[];return`<div class="page-head"><b>
 
 function catalogList(c){return`<div class="page-head"><b>এই কাস্টমারের নির্ধারিত পণ্য ও মূল্য</b><button class="btn primary" onclick="catalogForm('${c.id}')">＋ পণ্য যোগ</button></div>${c.catalog?.length?`<div class="table-wrap"><table><thead><tr><th>পণ্যের নাম</th><th>মূল্য</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody>${c.catalog.map((p,n)=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.active===false?'বন্ধ':'সক্রিয়'}</td><td><button class="btn small" onclick="catalogForm('${c.id}',${n})">সম্পাদনা</button> <button class="btn small red" onclick="deleteCatalog('${c.id}',${n})">মুছুন</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">কোনো পণ্য যোগ করা হয়নি।</div>'}`}
 function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
-function closeModal(){$('modal').classList.remove('show')}
+function closeModal(){$('modal').classList.remove('show');activeInvoiceCustomerId=null}
+function closeActiveInvoice(){
+ const cid=activeInvoiceCustomerId||bulkPickerCustomerId;
+ $('bulkPicker')?.classList.remove('show');$('modal')?.classList.remove('show');
+ activeInvoiceCustomerId=null;
+ if(cid){currentCustomerId=cid;currentPage='customers';detailTab='invoices';document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page==='customers'));render()}
+}
 function customerForm(id=''){let c=id?db.customers.find(x=>x.id===id):{name:'',phone:'',address:''};showModal(id?'কাস্টমার তথ্য সম্পাদনা':'নতুন কাস্টমার যোগ',`<form onsubmit="saveCustomer(event,'${id}')"><div class="form-grid"><div class="field"><label>কাস্টমারের নাম *</label><input id="fName" required value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="fPhone" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="fAddress" rows="2">${esc(c.address)}</textarea></div></div><div class="btn-row" style="margin-top:18px"><button class="btn primary">সংরক্ষণ</button></div></form>`)}
 function saveCustomer(e,id){e.preventDefault();let c=id?db.customers.find(x=>x.id===id):null;if(!c){c={id:'C-'+String(db.nextCustomer++).padStart(5,'0'),catalog:[],invoices:[],payments:[]};db.customers.push(c)}c.name=$('fName').value.trim();c.phone=$('fPhone').value.trim();c.address=$('fAddress').value.trim();save();closeModal();toast('কাস্টমার সংরক্ষণ হয়েছে');render();if(id)openCustomer(id)}
-function invoiceForm(cid,iid=''){let c=db.customers.find(x=>x.id===cid),old=iid?c.invoices.find(x=>x.id===iid):null;let rows=old?.items||[{productId:'',nameAtSale:'',qty:1,unit:0,note:''}];showModal(old?'চালান সম্পাদনা':'নতুন চালান তৈরি',`<form onsubmit="saveInvoice(event,'${cid}','${iid}')"><div class="form-grid"><div class="field"><label>চালান তারিখ</label><input type="date" id="invDate" value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class="field"><label>নোট</label><input id="invNote" value="${esc(old?.note||'')}"></div></div><div id="invRows">${rows.map((r,n)=>invoiceRow(c,r,n)).join('')}</div><div class="btn-row" style="margin-top:12px"><button type="button" class="btn primary" onclick="openBulkPicker('${cid}')">▦ দ্রুত পণ্য নির্বাচন</button><button type="button" class="btn" onclick="addInvoiceRow('${cid}')">＋ ম্যানুয়ালি পণ্য যোগ</button></div><div class="summary"><span>মোট: <strong id="invTotal">${money(invoiceTotal({items:rows}))}</strong></span></div><div class="btn-row" style="margin-top:16px"><button class="btn primary">চালান সংরক্ষণ</button></div></form>`)}
+function invoiceForm(cid,iid=''){
+ activeInvoiceCustomerId=cid;
+ let c=db.customers.find(x=>x.id===cid),old=iid?c.invoices.find(x=>x.id===iid):null;
+ let rows=old?.items||[];
+ // Keep invoice rows in the form for the existing save/edit logic, but use the
+ // restored catalog picker as the only visible product-entry interface.
+ showModal(old?'চালান সম্পাদনা':'নতুন চালান তৈরি',`<form onsubmit="saveInvoice(event,'${cid}','${iid}')">
+ <div class="form-grid">
+  <div class="field"><label>চালান তারিখ</label><input type="date" id="invDate" value="${old?.date||new Date().toISOString().slice(0,10)}"></div>
+  <div class="field"><label>নোট</label><input id="invNote" value="${esc(old?.note||'')}"></div>
+ </div>
+ <div id="invRows" style="display:none">${rows.map((r,n)=>invoiceRow(c,r,n)).join('')}</div>
+ <div class="panel" style="margin-top:12px;padding:14px">
+  <div style="font-weight:700;margin-bottom:6px">পণ্য নির্বাচন</div>
+  <div class="muted" style="margin-bottom:10px">প্রোডাক্টের নাম, নোট, এই কাস্টমারের দাম ও পরিমাণ একসঙ্গে দেখে পণ্য নির্বাচন করুন।</div>
+  <button type="button" class="btn primary" onclick="openBulkPicker('${cid}')">▦ পণ্য নির্বাচন / পরিবর্তন করুন</button>
+ </div>
+ <div class="summary"><span>মোট: <strong id="invTotal">${money(invoiceTotal({items:rows}))}</strong></span></div>
+ <div class="btn-row" style="margin-top:16px"><button class="btn primary">চালান সংরক্ষণ</button></div>
+ </form>`);
+ const closeBtn=$('modalCloseBtn');
+ if(closeBtn){closeBtn.textContent='✕';closeBtn.title='চালান বন্ধ করে কাস্টমার পেজে ফিরুন';closeBtn.onclick=closeActiveInvoice;}
+ // Open the picker immediately so users land on the fast selection screen.
+ openBulkPicker(cid);
+}
 function invoiceRow(c,r,n){return`<div class="form-grid inv-row" style="border-top:1px solid #e7edf2;padding:10px 0"><div class="field"><label>পণ্য</label><select class="i-product" onchange="chooseProduct(this)"><option value="">পণ্য নির্বাচন</option>${(c.catalog||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)}</option>`).join('')}</select><input class="i-name" placeholder="পণ্যের নাম" value="${esc(r.nameAtSale)}" style="margin-top:5px"></div><div class="field"><label>পরিমাণ ও একক মূল্য</label><div style="display:flex;gap:6px"><input class="i-qty" type="number" min="0.01" step="any" value="${r.qty}" oninput="calcInvoiceForm()" placeholder="Qty"><input class="i-unit" type="number" min="0" step="any" value="${poishaToTaka(r.unit)}" oninput="calcInvoiceForm()" placeholder="একক মূল্য (টাকা)"></div><input class="i-note" placeholder="পণ্যের সংক্ষিপ্ত নোট (ঐচ্ছিক)" value="${esc(r.note||'')}" style="margin-top:5px"><button type="button" class="btn small red" onclick="this.closest('.inv-row').remove();calcInvoiceForm()">লাইন বাদ দিন</button></div></div>`}
 function addInvoiceRow(cid){let c=db.customers.find(x=>x.id===cid);$('invRows').insertAdjacentHTML('beforeend',invoiceRow(c,{productId:'',nameAtSale:'',qty:1,unit:0},0))}
 
+
 let bulkPickerCustomerId='';
+let bulkDraftItems=[];
+let bulkPickerStep='catalog';
 function openBulkPicker(cid){
  bulkPickerCustomerId=cid;
+ bulkDraftItems=[];
+ const c=db.customers.find(x=>x.id===cid);
+ // Restore existing invoice draft items when editing an invoice.
+ document.querySelectorAll('#invRows .inv-row').forEach(r=>{
+  const id=r.querySelector('.i-product')?.value;
+  if(!id)return;
+  const p=c?.catalog?.find(x=>x.id===id);
+  bulkDraftItems.push({
+   productId:id,
+   name:r.querySelector('.i-name')?.value||p?.name||'',
+   note:r.querySelector('.i-note')?.value||'',
+   qty:Number(r.querySelector('.i-qty')?.value)||1,
+   unit:Number(r.querySelector('.i-unit')?.value)||0
+  });
+ });
  $('bulkSearch').value='';
- renderBulkRows();
+ bulkPickerStep='catalog';
  $('bulkPicker').classList.add('show');
+ showBulkCatalog();
 }
 function closeBulkPicker(){$('bulkPicker').classList.remove('show')}
 function currentInvoiceRow(productId){
  return [...document.querySelectorAll('#invRows .inv-row')].find(r=>r.querySelector('.i-product')?.value===productId);
+}
+function bulkSetStep(step){
+ bulkPickerStep=step;
+ const catalog=step==='catalog';
+ $('bulkCatalogPage').style.display=catalog?'':'none';
+ $('bulkReviewPage').style.display=catalog?'none':'';
+ $('bulkCatalogFooter').style.display=catalog?'flex':'none';
+ $('bulkReviewFooter').style.display=catalog?'none':'flex';
+ $('bulkStepCatalog').classList.toggle('active',catalog);
+ $('bulkStepReview').classList.toggle('active',!catalog);
+ $('bulkPickerTitle').textContent=catalog?'এই কাস্টমারের পণ্য নির্বাচন':'নির্বাচিত পণ্য যাচাই';
+}
+function showBulkCatalog(){bulkSetStep('catalog');renderBulkRows()}
+function bulkReadCatalogSelection(){
+ const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
+ if(!c)return;
+ const selected=[...document.querySelectorAll('#bulkRows tbody tr')].filter(r=>r.querySelector('.bp-check')?.checked);
+ selected.forEach(r=>{
+  const p=c.catalog[Number(r.dataset.bulkIndex)];
+  if(!p)return;
+  const qty=Number(r.querySelector('.bp-qty').value);
+  const unit=Number(r.querySelector('.bp-price').value);
+  if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(unit)||unit<0)return;
+  const item={productId:p.id,name:p.name,note:r.querySelector('.bp-note').value.trim(),qty,unit};
+  const at=bulkDraftItems.findIndex(x=>x.productId===p.id);
+  if(at>=0)bulkDraftItems[at]=item;else bulkDraftItems.push(item);
+ });
+ // Unchecked products visible in the current search are removed from the staged list.
+ const visibleIds=new Set([...document.querySelectorAll('#bulkRows tbody tr')].map(r=>c.catalog[Number(r.dataset.bulkIndex)]?.id));
+ const checkedIds=new Set(selected.map(r=>c.catalog[Number(r.dataset.bulkIndex)]?.id));
+ bulkDraftItems=bulkDraftItems.filter(x=>!visibleIds.has(x.productId)||checkedIds.has(x.productId));
 }
 function renderBulkRows(){
  const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
@@ -237,12 +360,13 @@ function renderBulkRows(){
   .filter(p=>p.active!==false&&p.name.toLocaleLowerCase().includes(q));
  if(!list.length){$('bulkRows').innerHTML='<div class="empty">কোনো পণ্য পাওয়া যায়নি। আগে এই কাস্টমারের পণ্য তালিকায় পণ্য যোগ করুন।</div>';return}
  $('bulkRows').innerHTML=`<div class="table-wrap"><table class="bulk-picker-table"><thead><tr><th>নির্বাচন</th><th>পণ্যের নাম</th><th>Product Note</th><th style="text-align:right">এই কাস্টমারের দাম (৳)</th><th style="text-align:right">পরিমাণ</th></tr></thead><tbody>${list.map(p=>{
+  const staged=bulkDraftItems.find(x=>x.productId===p.id);
   const row=currentInvoiceRow(p.id);
-  const note=row?.querySelector('.i-note')?.value||'';
-  const qty=row?.querySelector('.i-qty')?.value||1;
-  const unit=row?row.querySelector('.i-unit')?.value:poishaToTaka(p.price);
+  const note=staged?.note??row?.querySelector('.i-note')?.value??'';
+  const qty=staged?.qty??row?.querySelector('.i-qty')?.value??1;
+  const unit=staged?.unit??(row?row.querySelector('.i-unit')?.value:poishaToTaka(p.price));
   return `<tr data-bulk-index="${p._index}">
-   <td><input class="bp-check" type="checkbox" ${row?'checked':''} aria-label="${esc(p.name)} নির্বাচন"></td>
+   <td><input class="bp-check" type="checkbox" ${staged||row?'checked':''} aria-label="${esc(p.name)} নির্বাচন"></td>
    <td><b>${esc(p.name)}</b></td>
    <td><input class="bp-note" type="text" maxlength="240" value="${esc(note)}" placeholder="ঐচ্ছিক নোট"></td>
    <td><input class="bp-price" type="number" min="0" step="0.01" value="${esc(unit)}"></td>
@@ -251,37 +375,60 @@ function renderBulkRows(){
  }).join('')}</tbody></table></div>`;
 }
 function bulkSelectAll(checked){document.querySelectorAll('#bulkRows .bp-check').forEach(x=>x.checked=checked)}
-function addBulkToInvoice(){
+function bulkGoReview(){
+ bulkReadCatalogSelection();
+ if(!bulkDraftItems.length){alert('কোনো পণ্য নির্বাচন করা হয়নি। পণ্য নির্বাচন করুন অথবা পিছনে গিয়ে কাস্টমার পেজে ফিরুন।');return}
+ renderBulkReview();
+ bulkSetStep('review');
+}
+function renderBulkReview(){
  const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
- if(!c)return;
- const rows=[...document.querySelectorAll('#bulkRows tbody tr')];
- const selected=rows.filter(r=>r.querySelector('.bp-check')?.checked);
- if(!selected.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return}
- const prepared=[];
- for(const r of selected){
-  const p=c.catalog[Number(r.dataset.bulkIndex)];
-  const qty=Number(r.querySelector('.bp-qty').value);
-  const priceText=r.querySelector('.bp-price').value;
-  if(!p||!Number.isFinite(qty)||qty<=0){alert((p?.name||'পণ্য')+': সঠিক পরিমাণ লিখুন');return}
-  let unit;
-  try{unit=takaToPoisha(priceText)}catch(e){alert((p?.name||'পণ্য')+': '+e.message);return}
-  if(!Number.isSafeInteger(unit)||unit<0){alert((p?.name||'পণ্য')+': সঠিক দাম লিখুন');return}
-  prepared.push({p,qty,unit,note:r.querySelector('.bp-note').value.trim()});
- }
- for(const x of prepared){
-  let row=currentInvoiceRow(x.p.id);
-  if(!row){
-   $('invRows').insertAdjacentHTML('beforeend',invoiceRow(c,{productId:x.p.id,nameAtSale:x.p.name,qty:x.qty,unit:x.unit,note:x.note},0));
-   row=currentInvoiceRow(x.p.id);
-  }else{
-   row.querySelector('.i-name').value=x.p.name;
-   row.querySelector('.i-qty').value=x.qty;
-   row.querySelector('.i-unit').value=poishaToTaka(x.unit);
-   row.querySelector('.i-note').value=x.note;
-  }
- }
+ $('bulkReviewRows').innerHTML=bulkDraftItems.map((x,i)=>`
+ <div class="bulk-review-item">
+  <div><div class="bulk-review-name">${esc(x.name)}</div><div class="bulk-review-meta">${x.note?'নোট: '+esc(x.note)+' · ':''}একক মূল্য: ${money(Math.round(x.unit*100))}</div></div>
+  <div class="bulk-qty-controls">
+   <button type="button" aria-label="পরিমাণ কমান" onclick="bulkChangeQty(${i},-1)">−</button>
+   <input type="number" min="0.01" step="any" value="${esc(x.qty)}" onchange="bulkSetQty(${i},this.value)">
+   <button type="button" aria-label="পরিমাণ বাড়ান" onclick="bulkChangeQty(${i},1)">+</button>
+  </div>
+  <div class="bulk-review-price">${money(Math.round(x.qty*x.unit*100))}<button type="button" class="btn small red" style="display:block;margin-top:6px" onclick="bulkRemoveItem(${i})">বাদ দিন</button></div>
+ </div>`).join('')||'<div class="empty">কোনো পণ্য নির্বাচন করা নেই। আরও পণ্য নির্বাচন করুন।</div>';
+ $('bulkReviewTotal').textContent=money(Math.round(bulkDraftItems.reduce((sum,x)=>sum+x.qty*x.unit,0)*100));
+}
+function bulkChangeQty(i,delta){
+ if(!bulkDraftItems[i])return;
+ const next=bulkDraftItems[i].qty+delta;
+ if(next<=0){bulkRemoveItem(i);return}
+ bulkDraftItems[i].qty=Number(next.toFixed(3));renderBulkReview();
+}
+function bulkSetQty(i,value){
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<=0){alert('সঠিক পরিমাণ লিখুন');renderBulkReview();return}
+ bulkDraftItems[i].qty=n;renderBulkReview();
+}
+function bulkRemoveItem(i){bulkDraftItems.splice(i,1);renderBulkReview()}
+function bulkReturnToCatalog(){
+ bulkSetStep('catalog');renderBulkRows();
+}
+function bulkBackFromCatalog(){
+ if(bulkPickerStep==='review'){bulkReturnToCatalog();return}
+ bulkReadCatalogSelection();
+ if(bulkDraftItems.length){bulkGoReview();return}
+ // No products selected: abandon the unfinished invoice and return to the customer's single page.
  closeBulkPicker();
+ closeModal();
+}
+function bulkConfirmToInvoice(){
+ const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
+ if(!c||!bulkDraftItems.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return}
+ const invalid=bulkDraftItems.find(x=>!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.unit)||x.unit<0);
+ if(invalid){alert(invalid.name+': পরিমাণ বা দাম সঠিক নয়');return}
+ $('invRows').innerHTML=bulkDraftItems.map((x,n)=>invoiceRow(c,{
+  productId:x.productId,nameAtSale:x.name,qty:x.qty,unit:takaToPoisha(x.unit),note:x.note
+ },n)).join('');
  calcInvoiceForm();
+ closeBulkPicker();
+ // Keep invoice confirmation open. Customer single page returns only after Save Invoice.
 }
 
 function chooseProduct(sel){let row=sel.closest('.inv-row'),c=db.customers.find(x=>x.id===currentCustomerId)||db.customers.find(x=>x.catalog?.some(p=>p.id===sel.value));let p=c?.catalog?.find(p=>p.id===sel.value);if(p){row.querySelector('.i-name').value=p.name;row.querySelector('.i-unit').value=poishaToTaka(p.price)}calcInvoiceForm()}
@@ -376,7 +523,23 @@ function selectSearchResult(id){$('searchSuggestions')?.classList.remove('show')
 function globalSearchKey(e){if(e.key==='Escape'){$('searchSuggestions')?.classList.remove('show');e.target.blur()}else if(e.key==='Enter'){const first=$('searchSuggestions')?.querySelector('[data-customer]');if(first)selectSearchResult(first.dataset.customer)}}
 document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$('searchSuggestions')?.classList.remove('show')});
 
-function openBackup(){showModal('Backup & Restore',`<p class="muted">আপনার JSON ব্যাকআপ Import করলে এই অ্যাপের কাস্টমার, পণ্য, চালান ও পেমেন্ট তথ্য প্রতিস্থাপিত হবে। Import-এর আগে বর্তমান ডেটার একটি Backup ডাউনলোড করে রাখুন।</p><div class="btn-row" style="margin:15px 0"><button class="btn primary" onclick="exportBackup()">📥 এখনই ব্যাকআপ ডাউনলোড</button><button class="btn" onclick="$('backupFile').click()">📤 JSON Backup Import</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></div><p class="muted">সমর্থিত: V5/V6 Customer Ledger JSON Backup এবং V7/V8 Backup।</p>`)}
+
+function setUiZoom(value,save=true){
+ let n=Math.max(.75,Math.min(1.15,Number(value)||.9));n=Math.round(n*100)/100;
+ document.documentElement.style.setProperty('--ui-zoom',String(n));
+ const slider=$('uiZoomSlider'),label=$('uiZoomValue');
+ if(slider)slider.value=String(n);if(label)label.textContent=Math.round(n*100)+'%';
+ if(save){try{localStorage.setItem('gsbd_ui_zoom',String(n))}catch(e){}}
+}
+function adjustUiZoom(delta){let current=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom'))||.9;setUiZoom(current+delta)}
+function loadUiZoom(){let saved;try{saved=localStorage.getItem('gsbd_ui_zoom')}catch(e){}setUiZoom(saved===null||saved===undefined?.9:Number(saved),false)}
+document.addEventListener('keydown',function(e){
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ if(e.key==='+'||e.key==='='||e.code==='NumpadAdd'){e.preventDefault();adjustUiZoom(.05)}
+ else if(e.key==='-'||e.code==='NumpadSubtract'){e.preventDefault();adjustUiZoom(-.05)}
+ else if(e.key==='0'||e.code==='Numpad0'){e.preventDefault();setUiZoom(.9)}
+});
+function openBackup(){showModal('সেটিংস, জুম ও Backup',`<div class="zoom-control"><div><b>স্ক্রিন জুম</b><div class="muted">Ctrl + / Ctrl − দিয়েও ছোট-বড় করতে পারবেন। Ctrl 0 দিলে ডিফল্ট হবে।</div><input id="uiZoomSlider" type="range" min="0.75" max="1.15" step="0.05" value="0.9" oninput="setUiZoom(this.value)"></div><div class="zoom-value" id="uiZoomValue">90%</div></div><div class="btn-row"><button class="btn" onclick="adjustUiZoom(-0.05)">− ছোট</button><button class="btn" onclick="setUiZoom(0.9)">ডিফল্ট ৯০%</button><button class="btn" onclick="adjustUiZoom(0.05)">＋ বড়</button></div><p class="muted">জুম পছন্দ এই ব্রাউজারে সংরক্ষিত থাকবে। প্রিন্ট/PDF-এর মূল ফ্রেমের আকার অপরিবর্তিত থাকবে।</p><hr><p class="muted">আপনার JSON ব্যাকআপ Import করলে এই অ্যাপের কাস্টমার, পণ্য, চালান ও পেমেন্ট তথ্য প্রতিস্থাপিত হবে। Import-এর আগে বর্তমান ডেটার একটি Backup ডাউনলোড করে রাখুন।</p><div class="btn-row" style="margin:15px 0"><button class="btn primary" onclick="exportBackup()">📥 এখনই ব্যাকআপ ডাউনলোড</button><button class="btn" onclick="$('backupFile').click()">📤 JSON Backup Import</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></div><p class="muted">সমর্থিত: V5/V6 Customer Ledger JSON Backup এবং V7/V8 Backup।</p>`)}
 function exportBackup(){let out={app:'Global Shop BD 24 Customer Ledger Pro',version:8,exportedAt:new Date().toISOString(),customers:db.customers,nextCustomer:db.nextCustomer,legacy:db.legacy};let blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Global-Shop-BD-24-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup ডাউনলোড শুরু হয়েছে')}
 function importBackup(e){
  const f=e.target.files?.[0];if(!f)return;const r=new FileReader();
@@ -411,25 +574,59 @@ function importBackup(e){
  r.readAsText(f);
 }
 
-function printInvoice(cid,iid){
- let c=db.customers.find(x=>x.id===cid),i=c?.invoices.find(x=>x.id===iid);if(!c||!i)return;
- let paid=invoicePaid(c,i.id),total=Number(i.total??invoiceTotal(i)),due=total-paid,w=window.open('','_blank');
- if(!w){alert('পপ-আপ ব্লক হয়েছে।');return}
- w.document.write(`<html lang="bn"><meta charset="utf-8"><title>${esc(i.id)}</title><style>body{font-family:Arial,"Noto Sans Bengali",sans-serif;padding:28px;color:#172334}h2{text-align:center;margin-bottom:4px}.muted{color:#667788}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ccc;padding:9px;text-align:left}th{background:#f0f5f9}.right{text-align:right}.summary{margin-top:20px;text-align:right;line-height:1.9}.note{padding:10px;background:#fff8e6;margin-top:12px}</style><h2>GLOBAL SHOP BD 24</h2><p style="text-align:center">সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p><hr><p>কাস্টমার: ${esc(c.name)} | ${esc(c.phone)} | ${esc(c.address)}</p><p>চালান: ${esc(i.id)} | তারিখ: ${esc(i.date)}</p><table><tr><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr>${i.items.map(x=>`<tr><td>${esc(x.nameAtSale)}${x.note?`<br><small>নোট: ${esc(x.note)}</small>`:''}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.qty*x.unit)}</td></tr>`).join('')}</table>${i.note?`<div class="note">চালানের নোট: ${esc(i.note)}</div>`:''}<div class="summary"><div>সর্বমোট: <b>${money(total)}</b></div><div>এই চালানে জমা: <b>${money(paid)}</b></div><div>এই চালানে বকেয়া: <b>${money(due)}</b></div></div><script>window.onload=()=>window.print()<\/script></html>`);
- w.document.close();
+function invoiceReportHtml(cid,iid,printMode=false){
+ const c=db.customers.find(x=>x.id===cid),i=c?.invoices.find(x=>x.id===iid);if(!c||!i)return '';
+ const paid=invoicePaid(c,i.id),total=Number(i.total??invoiceTotal(i)),due=total-paid;
+ const rows=(i.items||[]).map((x,n)=>`<tr><td>${n+1}</td><td><b>${esc(x.nameAtSale)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</td><td class="num">${x.qty}</td><td class="num">${money(x.unit)}</td><td class="num"><b>${money(x.qty*x.unit)}</b></td></tr>`).join('');
+ const sharePrintCss=`@page{size:A4 portrait;margin:13mm}body{background:#fff!important;padding:0!important;font-size:11pt}.sheet{max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.brandbar{background:#176b91!important;color:#fff!important;padding:15mm 12mm!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.content{padding:10mm 12mm!important}.info-card,th,.sum-card,.note{ -webkit-print-color-adjust:exact;print-color-adjust:exact}tr, .info-card,.sum-card{break-inside:avoid}.footer{padding:7mm 12mm!important} `;
+ const shareCss=`body{background:#edf3f7;padding:26px;font-family:Arial,"Noto Sans Bengali",sans-serif;color:#183044;line-height:1.55}.sheet{max-width:900px;margin:0 auto;background:white;border:1px solid #e1e9ef;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px #18304418}.brandbar{background:linear-gradient(120deg,#124f70,#168d91);color:white;padding:26px 32px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-size:23px;font-weight:800}.tagline{font-size:12px;opacity:.9}.doclabel{border:1px solid #ffffff66;border-radius:30px;padding:7px 13px;white-space:nowrap}.content{padding:28px 32px}.doc-title{display:flex;justify-content:space-between;gap:12px;align-items:center}.doc-title h1{margin:0;font-size:25px}.pill{background:#e8f4f7;color:#176b91;border-radius:8px;padding:7px 11px;font-weight:bold}.muted,label{color:#708392}.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.info-card,.sum-card{border:1px solid #e2eaf0;border-radius:12px;background:#fbfdfe;padding:13px 15px;min-width:0}.info-card label,.sum-card label{display:block;font-size:11px;margin-bottom:4px}.info-card strong{overflow-wrap:anywhere}.section-title{font-weight:800;margin:22px 0 10px}.table-wrap{overflow-x:auto;border:1px solid #e2eaf0;border-radius:12px}table{width:100%;min-width:560px;border-collapse:collapse}th{background:#f1f6f9;color:#526b7c;text-align:left;font-size:12px;padding:12px}td{padding:12px;border-bottom:1px solid #edf1f4;vertical-align:top}td small{display:block;color:#748594;margin-top:3px}.num{text-align:right;white-space:nowrap}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.sum-card strong{font-size:18px}.sum-card.due{background:#fff6f7;border-color:#efd8dc}.sum-card.due strong{color:#b42332}.note{background:#fff8e9;border:1px solid #f0e2c2;border-radius:10px;padding:13px;margin-top:16px}.footer{border-top:1px solid #e5ebef;padding:16px 32px;color:#84929d;font-size:11px}@media(max-width:620px){body{padding:0}.sheet{border:0;border-radius:0;box-shadow:none}.brandbar{padding:19px 16px}.brand{font-size:18px}.content{padding:20px 15px}.doc-title h1{font-size:20px}.info-grid,.summary-grid{grid-template-columns:1fr;gap:8px}.sum-card{display:flex;align-items:center;justify-content:space-between;gap:10px}.sum-card label{margin:0}.sum-card strong{font-size:16px}.footer{padding:14px 15px}}@media print{${sharePrintCss}}`;
+ const printCss=`@page{size:A4 portrait;margin:13mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172334;margin:0;font-size:10.5pt}.print-sheet{width:100%}.print-head{background:#176b91;color:white;padding:16px 20px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-head h1{margin:0;font-size:20pt}.print-head p{margin:4px 0 0;font-size:9pt}.print-body{padding:18px 4px}.print-title{display:flex;justify-content:space-between;border-bottom:2px solid #176b91;padding-bottom:10px}.print-title h2{margin:0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}.meta div{border:1px solid #d5dfe6;padding:8px}.meta small{display:block;color:#607383}.print-table{width:100%;border-collapse:collapse;margin-top:12px}.print-table th{background:#eaf1f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-table td,.print-table th{border:1px solid #cbd6de;padding:8px;text-align:left}.print-table .num{text-align:right}.print-summary{width:55%;margin:18px 0 0 auto}.print-summary div{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #d8e0e6}.print-summary .due{font-weight:bold;color:#a52e3d}.print-note{margin-top:14px;padding:10px;background:#fff8e9;border:1px solid #ead9b3}.print-footer{margin-top:28px;border-top:1px solid #d5dfe6;padding-top:8px;color:#6d7c87;font-size:9pt}tr{break-inside:avoid}`;
+ const css=printMode?printCss:shareCss;
+ const body=printMode?`<main class="print-sheet"><header class="print-head"><h1>GLOBAL SHOP BD 24</h1><p>সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p></header><div class="print-body"><div class="print-title"><h2>বিক্রয় চালান</h2><b>${esc(i.id)}</b></div><div class="meta"><div><small>কাস্টমারের নাম</small><b>${esc(c.name)}</b></div><div><small>মোবাইল</small><b>${esc(c.phone||'—')}</b></div><div><small>ঠিকানা</small><b>${esc(c.address||'—')}</b></div><div><small>চালানের তারিখ</small><b>${esc(i.date||'—')}</b></div></div><h3>পণ্যের বিবরণ</h3><table class="print-table"><tr><th>নং</th><th>পণ্য</th><th class="num">পরিমাণ</th><th class="num">একক মূল্য</th><th class="num">মোট</th></tr>${rows}</table>${i.note?`<div class="print-note">নোট: ${esc(i.note)}</div>`:''}<div class="print-summary"><div><span>সর্বমোট</span><b>${money(total)}</b></div><div><span>পরিশোধিত</span><b>${money(paid)}</b></div><div class="due"><span>বকেয়া</span><b>${money(due)}</b></div></div><div class="print-footer">Global Shop BD 24 · ধন্যবাদ</div></div></main>`:
+`<article class="sheet"><header class="brandbar"><div><div class="brand">GLOBAL SHOP BD 24</div><div class="tagline">সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</div></div><span class="doclabel">বিক্রয় চালান</span></header><main class="content"><div class="doc-title"><div><h1>চালানের বিবরণ</h1><span class="muted">কাস্টমারের ক্রয় ও পরিশোধের তথ্য</span></div><span class="pill">${esc(i.id)}</span></div><div class="info-grid"><div class="info-card"><label>কাস্টমারের নাম</label><strong>${esc(c.name)}</strong></div><div class="info-card"><label>মোবাইল নম্বর</label><strong>${esc(c.phone||'—')}</strong></div><div class="info-card"><label>ঠিকানা</label><strong>${esc(c.address||'—')}</strong></div><div class="info-card"><label>চালানের তারিখ</label><strong>${esc(i.date||'—')}</strong></div></div><div class="section-title">পণ্যের বিবরণ</div><div class="table-wrap"><table><tr><th>নং</th><th>পণ্যের নাম</th><th class="num">পরিমাণ</th><th class="num">একক মূল্য</th><th class="num">মোট মূল্য</th></tr>${rows}</table></div>${i.note?`<div class="note">চালানের নোট: ${esc(i.note)}</div>`:''}<div class="section-title">হিসাবের সারসংক্ষেপ</div><div class="summary-grid"><div class="sum-card"><label>সর্বমোট বিল</label><strong>${money(total)}</strong></div><div class="sum-card"><label>পরিশোধিত</label><strong>${money(paid)}</strong></div><div class="sum-card due"><label>বর্তমান বকেয়া</label><strong>${money(due)}</strong></div></div></main><footer class="footer">প্রস্তুতকারক: Global Shop BD 24 · কাস্টমার কপি</footer></article>`;
+ return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(i.id)} - ${esc(c.name)}</title><style>${css}</style></head><body>${body}</body></html>`;
 }
-function printCustomerStatement(cid){
- const c=db.customers.find(x=>x.id===cid);if(!c)return;
- const t=totals(c),invoices=(c.invoices||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
- const invoiceHtml=invoices.map((i,n)=>`<section><h3>${esc(i.id)} · ${esc(i.date||'তারিখ নেই')}</h3><table><tr><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr>${(i.items||[]).map(x=>`<tr><td>${esc(x.nameAtSale)}${x.note?`<br><small>নোট: ${esc(x.note)}</small>`:''}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.qty*x.unit)}</td></tr>`).join('')}</table><p>চালান মোট: <b>${money(i.total??invoiceTotal(i))}</b> · জমা: <b>${money(invoicePaid(c,i.id))}</b> · বকেয়া: <b>${money(invoiceDue(c,i))}</b>${i.note?`<br>নোট: ${esc(i.note)}`:''}</p></section>`).join('');
- const paymentHtml=(c.payments||[]).map(p=>`<tr><td>${esc(p.date||'তারিখ উল্লেখ নেই')}</td><td>${esc(p.invoiceId||'অনির্ধারিত')}</td><td>${esc(p.note||'—')}</td><td>${money(p.amount)}</td></tr>`).join('');
+
+function downloadReportHtml(html,filename){
+ if(!html){alert('ডাউনলোড করার মতো তথ্য পাওয়া যায়নি।');return}
+ const blob=new Blob(['\\ufeff',html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('রিপোর্ট ডাউনলোড শুরু হয়েছে');
+}
+function printInvoice(cid,iid){
+ const html=invoiceReportHtml(cid,iid,true);if(!html)return;
  const w=window.open('','_blank');if(!w){alert('পপ-আপ ব্লক হয়েছে।');return}
- w.document.write(`<html lang="bn"><meta charset="utf-8"><title>${esc(c.name)} - Ledger Statement</title><style>body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172334;padding:28px}header{border-bottom:3px solid #1479aa;padding-bottom:14px;margin-bottom:18px}h1{font-size:23px;margin:0}h2{font-size:18px;margin-top:24px;color:#155f8c}h3{font-size:15px;background:#f1f6fa;padding:8px}table{width:100%;border-collapse:collapse;margin:10px 0 16px}td,th{border:1px solid #d4dde5;padding:7px;text-align:left;font-size:12px}th{background:#f1f5f8}.sum{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ddd}.due{font-size:18px;color:#b42332;font-weight:bold}@media print{body{padding:12mm}section{break-inside:avoid}}</style><header><h1>GLOBAL SHOP BD 24</h1><p>কাস্টমার লেজার স্টেটমেন্ট · সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p></header><p><b>কাস্টমার:</b> ${esc(c.name)} · <b>ID:</b> ${esc(c.id)}<br><b>মোবাইল:</b> ${esc(c.phone||'—')}<br><b>ঠিকানা:</b> ${esc(c.address||'—')}</p><h2>সম্পূর্ণ বিক্রয় চালান</h2>${invoiceHtml||'<p>কোনো চালান নেই।</p>'}<h2>জমার ইতিহাস</h2><table><tr><th>তারিখ</th><th>চালান</th><th>নোট</th><th>জমা</th></tr>${paymentHtml||'<tr><td colspan="4">কোনো জমা নেই।</td></tr>'}</table><h2>সারসংক্ষেপ</h2><div class="sum"><span>মোট বিল</span><b>${money(t.billed)}</b></div><div class="sum"><span>মোট জমা</span><b>${money(t.paid)}</b></div><div class="sum due"><span>বর্তমান বকেয়া</span><b>${money(t.due)}</b></div><p style="margin-top:28px;color:#758493;font-size:11px">প্রস্তুতকারক: Global Shop BD 24 · ${new Date().toLocaleDateString('bn-BD')}</p><script>window.onload=()=>window.print()<\/script></html>`);
- w.document.close();
+ w.document.open();w.document.write(html);w.document.close();
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){}},900);
+}
+function downloadInvoice(cid,iid){
+ const c=db.customers.find(x=>x.id===cid),i=c?.invoices.find(x=>x.id===iid);if(!c||!i)return;
+ downloadReportHtml(invoiceReportHtml(cid,iid,false),`Invoice-${i.id}-${String(c.name).replace(/[\\\\/:*?"<>|]/g,'_')}.html`);
+}
+
+function customerStatementHtml(cid,printMode=false){
+ const c=db.customers.find(x=>x.id===cid);if(!c)return '';
+ const t=totals(c),invoices=(c.invoices||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const invoiceHtml=invoices.map((i,n)=>`<section class="invoice-block"><div class="invoice-title"><b>${esc(i.id)}</b><span>${esc(i.date||'তারিখ নেই')}</span></div><div class="table-wrap"><table><tr><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr>${(i.items||[]).map(x=>`<tr><td>${esc(x.nameAtSale)}${x.note?`<small>${esc(x.note)}</small>`:''}</td><td class="num">${x.qty}</td><td class="num">${money(x.unit)}</td><td class="num"><b>${money(x.qty*x.unit)}</b></td></tr>`).join('')}</table></div><p class="invoice-total">চালান: <b>${money(i.total??invoiceTotal(i))}</b> · জমা: <b>${money(invoicePaid(c,i.id))}</b> · বকেয়া: <b>${money(invoiceDue(c,i))}</b>${i.note?`<br>নোট: ${esc(i.note)}`:''}</p></section>`).join('');
+ const paymentHtml=(c.payments||[]).map(p=>`<tr><td>${esc(p.date||'তারিখ উল্লেখ নেই')}</td><td>${esc(p.invoiceId||'অনির্ধারিত')}</td><td>${esc(p.note||'—')}</td><td class="num">${money(p.amount)}</td></tr>`).join('');
+ const shareCss=`body{margin:0;padding:26px;background:#edf3f7;color:#183044;font-family:Arial,"Noto Sans Bengali",sans-serif;line-height:1.55}.sheet{max-width:960px;margin:auto;background:white;border:1px solid #e1e9ef;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px #18304418}.brandbar{background:linear-gradient(120deg,#124f70,#168d91);color:#fff;padding:25px 30px}.brandbar h1{margin:0;font-size:23px}.brandbar p{margin:4px 0 0;font-size:12px;opacity:.9}.content{padding:26px 30px}.customer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.info{border:1px solid #e2eaf0;background:#fbfdfe;border-radius:11px;padding:12px;min-width:0}.info small{display:block;color:#708392}.info b{overflow-wrap:anywhere}.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 24px}.total{border:1px solid #e2eaf0;border-radius:11px;padding:13px;background:#f9fcfd}.total small{display:block;color:#708392}.total b{font-size:18px}.total.due{background:#fff6f7;border-color:#efd8dc;color:#a52e3d}.invoice-block{border:1px solid #e3eaf0;border-radius:12px;padding:15px;margin:13px 0;break-inside:avoid}.invoice-title{display:flex;justify-content:space-between;gap:10px;background:#f1f6f9;padding:9px 11px;border-radius:8px}.table-wrap{overflow-x:auto;margin-top:9px}table{width:100%;border-collapse:collapse;min-width:500px}th,td{padding:9px;border-bottom:1px solid #e8edf1;text-align:left;font-size:12px}th{background:#f6f9fb;color:#617587}td small{display:block;color:#748594}.num{text-align:right;white-space:nowrap}.invoice-total{font-size:12px;color:#536b7b}.section-title{font-size:17px;margin:25px 0 10px}.footer{padding:16px 30px;border-top:1px solid #e5ebef;color:#84929d;font-size:11px}@media(max-width:640px){body{padding:0}.sheet{border:0;border-radius:0;box-shadow:none}.brandbar{padding:19px 16px}.brandbar h1{font-size:19px}.content{padding:19px 14px}.customer-grid,.totals{grid-template-columns:1fr}.total{display:flex;justify-content:space-between;align-items:center}.total b{font-size:16px}.invoice-block{padding:10px}.footer{padding:14px}}`;
+ const printCss=`@page{size:A4 portrait;margin:12mm}body{margin:0;padding:0;background:#fff;font-size:9.5pt}.sheet{max-width:none;border:0;border-radius:0;box-shadow:none}.brandbar{padding:12mm;background:#176b91!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.content{padding:8mm 2mm}.customer-grid{grid-template-columns:repeat(3,1fr)}.totals{grid-template-columns:repeat(3,1fr)}.invoice-block{padding:9px;margin:9px 0;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0}th,td{padding:6px;font-size:9pt}.total,.info{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.footer{padding:6mm 2mm}`;
+ const body=`<article class="sheet"><header class="brandbar"><h1>GLOBAL SHOP BD 24</h1><p>কাস্টমার লেজার স্টেটমেন্ট · সাতক্ষীরা, কলারোয়া · 01726355118 · agroshopbd.com</p></header><main class="content"><h2>সম্পূর্ণ কাস্টমার হিস্ট্রি</h2><div class="customer-grid"><div class="info"><small>কাস্টমারের নাম</small><b>${esc(c.name)}</b></div><div class="info"><small>মোবাইল</small><b>${esc(c.phone||'—')}</b></div><div class="info"><small>কাস্টমার ID / ঠিকানা</small><b>${esc(c.id)} · ${esc(c.address||'—')}</b></div></div><div class="totals"><div class="total"><small>মোট বিল</small><b>${money(t.billed)}</b></div><div class="total"><small>মোট জমা</small><b>${money(t.paid)}</b></div><div class="total due"><small>বর্তমান বকেয়া</small><b>${money(t.due)}</b></div></div><h2 class="section-title">বিক্রয় চালানের ইতিহাস</h2>${invoiceHtml||'<p>কোনো চালান নেই।</p>'}<h2 class="section-title">জমার ইতিহাস</h2><div class="table-wrap"><table><tr><th>তারিখ</th><th>চালান</th><th>নোট</th><th class="num">জমা</th></tr>${paymentHtml||'<tr><td colspan="4">কোনো জমা নেই।</td></tr>'}</table></div></main><footer class="footer">প্রস্তুতকারক: Global Shop BD 24 · ${new Date().toLocaleDateString('bn-BD')}</footer></article>`;
+ return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.name)} - Customer History</title><style>${printMode?printCss:shareCss}</style></head><body>${body}</body></html>`;
+}
+
+function printCustomerStatement(cid){
+ const html=customerStatementHtml(cid,true);if(!html)return;
+ const w=window.open('','_blank');if(!w){alert('পপ-আপ ব্লক হয়েছে।');return}
+ w.document.open();w.document.write(html);w.document.close();
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){}},900);
+}
+function downloadCustomerStatement(cid){
+ const c=db.customers.find(x=>x.id===cid);if(!c)return;
+ downloadReportHtml(customerStatementHtml(cid,false),`Customer-History-${String(c.name).replace(/[\\\\/:*?"<>|]/g,'_')}-${c.id}.html`);
 }
 
 function openLegacy(){let h=db.legacy.history||[];showModal('পুরোনো Invoice History',h.length?h.map(x=>`<div class="invoice-card"><div class="invoice-head"><span>${esc(x.serialNo)} · ${esc(x.date)}</span><span>${esc(x.custName)}</span></div><div class="invoice-body">${esc(x.courierId)} · ${esc(x.custPhone)}<p>${esc(x.rawText||'')}</p></div></div>`).join(''):'<div class="empty">পুরোনো Invoice History পাওয়া যায়নি।')}
 function openRisk(){let a=db.legacy.riskCustomers||[];showModal('Risk Customer তালিকা',a.length?a.map(x=>`<div class="invoice-card"><div class="invoice-body"><b>${esc(x.name)}</b> · ${esc(x.phone)}<p>${esc(x.address)}</p><p>${esc(x.reason)}</p></div></div>`).join(''):'<div class="empty">Risk Customer তালিকা খালি।')}
-load();restoreFolderHandle();render();
+loadUiZoom();load();restoreFolderHandle();render();
 </script>
 </body></html>
