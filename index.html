@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLOBAL SHOP BD 24 — Customer Ledger Pro V8</title>
+<title>GLOBAL SHOP BD 24 — Customer Ledger Pro V8.1</title>
 <style>
 :root{--blue:#1479aa;--blue2:#075b8c;--ink:#172334;--muted:#687789;--line:#dce4ec;--bg:#f3f7fb;--green:#16a477;--red:#dc4b58;--shadow:0 8px 26px rgba(22,47,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"SolaimanLipi","Noto Sans Bengali","Segoe UI",sans-serif}
@@ -53,8 +53,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 @media(max-width:560px){.bulk-picker{padding:7px}.bulk-picker-box{padding:12px;max-height:96vh}.bulk-picker-table th,.bulk-picker-table td{padding:9px 8px}}
 
 
-.bulk-picker-box{width:min(1050px,100%);min-height:min(650px,92vh);display:flex;flex-direction:column}
-.bulk-picker-main{flex:1;min-height:0;overflow:auto}
+.bulk-picker-box{width:min(1600px,98vw);height:96vh;max-height:96vh;min-height:0;display:flex;flex-direction:column;padding:22px}
+.bulk-picker-main{flex:1;min-height:0;overflow:auto;padding:2px 3px 12px}.bulk-picker-table{min-width:760px}.bulk-picker-table th{position:sticky;top:0;z-index:2}.bulk-add-product{display:grid;grid-template-columns:minmax(180px,2fr) minmax(120px,1fr) minmax(90px,.7fr) minmax(150px,1.3fr) auto;gap:9px;align-items:end;background:#f3faf8;border:1px solid #cfe9df;border-radius:13px;padding:13px;margin:12px 0 15px}.bulk-add-product .field input{min-width:0}.bulk-add-title{font-weight:800;color:#087e70;margin-bottom:7px}.bulk-add-product .btn{white-space:nowrap}.bulk-catalog-count{font-size:12px;color:#657589;margin:4px 0 8px}
 .bulk-stepbar{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
 .bulk-step{padding:7px 12px;border-radius:999px;background:#eef3f7;color:#526273;font-size:13px;font-weight:700}
 .bulk-step.active{background:#dff4ef;color:#087e70}
@@ -67,7 +67,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 .bulk-qty-controls button{width:34px;height:34px;border:1px solid #d6e0e8;border-radius:9px;background:#f7fafc;font-weight:800;font-size:18px}
 .bulk-qty-controls input{width:66px;text-align:center;padding:8px;border:1px solid #d6e0e8;border-radius:8px}
 .bulk-review-price{font-weight:700;white-space:nowrap}
-@media(max-width:620px){.bulk-review-item{grid-template-columns:1fr auto}.bulk-review-price{grid-column:1/-1}.bulk-picker-box{min-height:94vh}.bulk-picker-footer button{flex:1}}
+@media(max-width:900px){.bulk-add-product{grid-template-columns:repeat(2,minmax(0,1fr))}.bulk-add-product .btn{grid-column:1/-1}}
+@media(max-width:620px){.bulk-review-item{grid-template-columns:1fr auto}.bulk-review-price{grid-column:1/-1}.bulk-picker-box{width:100vw;height:98dvh;max-height:98dvh;border-radius:12px;padding:12px}.bulk-picker-footer button{flex:1}.bulk-add-product{grid-template-columns:1fr}.bulk-add-product .btn{grid-column:auto}.bulk-picker-table{min-width:700px}}
 
 
 /* Global interface zoom; print output remains at native scale */
@@ -109,7 +110,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
   <div class="bulk-picker-main" id="bulkCatalogPage">
    <div class="muted">পণ্যের নাম, নোট, এই কাস্টমারের দাম ও পরিমাণ একই সারিতে নির্বাচন করুন।</div>
    <input id="bulkSearch" class="bulk-picker-search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." oninput="renderBulkRows()">
-   <div class="bulk-picker-tools"><button class="btn" type="button" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="btn" type="button" onclick="bulkSelectAll(false)">সব বাদ</button></div>
+   <div class="bulk-add-title">＋ এই চালানের মধ্যেই নতুন পণ্য যোগ করুন</div>
+   <form class="bulk-add-product" onsubmit="bulkAddCatalogProduct(event)">
+    <div class="field"><label for="bulkNewName">নতুন পণ্যের নাম *</label><input id="bulkNewName" required maxlength="160" placeholder="পণ্যের নাম লিখুন"></div>
+    <div class="field"><label for="bulkNewPrice">একক মূল্য (৳) *</label><input id="bulkNewPrice" type="number" min="0" step="0.01" required placeholder="যেমন: ৫০০"></div>
+    <div class="field"><label for="bulkNewQty">পরিমাণ</label><input id="bulkNewQty" type="number" min="0.01" step="any" value="1" required></div>
+    <div class="field"><label for="bulkNewNote">নোট (ঐচ্ছিক)</label><input id="bulkNewNote" maxlength="240" placeholder="পণ্যের নোট"></div>
+    <button class="btn primary" type="submit">＋ পণ্য যোগ করুন</button>
+   </form>
+   <div class="bulk-picker-tools"><button class="btn" type="button" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="btn" type="button" onclick="bulkSelectAll(false)">সব বাদ</button><span id="bulkCatalogCount" class="bulk-catalog-count"></span></div>
    <div id="bulkRows"></div>
   </div>
   <div class="bulk-picker-main" id="bulkReviewPage" style="display:none">
@@ -352,13 +361,43 @@ function bulkReadCatalogSelection(){
  const checkedIds=new Set(selected.map(r=>c.catalog[Number(r.dataset.bulkIndex)]?.id));
  bulkDraftItems=bulkDraftItems.filter(x=>!visibleIds.has(x.productId)||checkedIds.has(x.productId));
 }
+function bulkAddCatalogProduct(e){
+ e.preventDefault();
+ const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
+ if(!c){alert('কাস্টমার পাওয়া যায়নি');return}
+ c.catalog=c.catalog||[];
+ const name=$('bulkNewName').value.trim();
+ const price=Number($('bulkNewPrice').value);
+ const qty=Number($('bulkNewQty').value);
+ const note=$('bulkNewNote').value.trim();
+ if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(qty)||qty<=0){alert('পণ্যের নাম, সঠিক মূল্য ও পরিমাণ দিন।');return}
+ // Reuse an existing same-name catalog item instead of creating duplicates.
+ let product=c.catalog.find(x=>x.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+ if(!product){
+  product={id:'P-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,price:takaToPoisha(price),active:true};
+  c.catalog.push(product);
+ }else{
+  product.active=true;
+  product.price=takaToPoisha(price);
+ }
+ const existing=bulkDraftItems.findIndex(x=>x.productId===product.id);
+ const item={productId:product.id,name:product.name,note,qty,unit:price};
+ if(existing>=0)bulkDraftItems[existing]=item;else bulkDraftItems.push(item);
+ save();
+ $('bulkNewName').value='';$('bulkNewPrice').value='';$('bulkNewQty').value='1';$('bulkNewNote').value='';
+ $('bulkSearch').value='';
+ renderBulkRows();
+ $('bulkNewName').focus();
+ toast('পণ্য কাস্টমারের তালিকায় সংরক্ষিত এবং এই চালানে যুক্ত হয়েছে');
+}
 function renderBulkRows(){
  const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
  if(!c){$('bulkRows').innerHTML='<div class="empty">কাস্টমার পাওয়া যায়নি।</div>';return}
  const q=($('bulkSearch').value||'').trim().toLocaleLowerCase();
  const list=(c.catalog||[]).map((p,index)=>({...p,_index:index}))
   .filter(p=>p.active!==false&&p.name.toLocaleLowerCase().includes(q));
- if(!list.length){$('bulkRows').innerHTML='<div class="empty">কোনো পণ্য পাওয়া যায়নি। আগে এই কাস্টমারের পণ্য তালিকায় পণ্য যোগ করুন।</div>';return}
+ $('bulkCatalogCount').textContent=`তালিকায় ${list.length}টি পণ্য` + (bulkDraftItems.length?` · নির্বাচিত ${bulkDraftItems.length}টি`:'' );
+ if(!list.length){$('bulkRows').innerHTML='<div class="empty">কোনো পণ্য পাওয়া যায়নি। উপরের ফর্ম থেকেই নতুন পণ্য যোগ করতে পারবেন।</div>';return}
  $('bulkRows').innerHTML=`<div class="table-wrap"><table class="bulk-picker-table"><thead><tr><th>নির্বাচন</th><th>পণ্যের নাম</th><th>Product Note</th><th style="text-align:right">এই কাস্টমারের দাম (৳)</th><th style="text-align:right">পরিমাণ</th></tr></thead><tbody>${list.map(p=>{
   const staged=bulkDraftItems.find(x=>x.productId===p.id);
   const row=currentInvoiceRow(p.id);
