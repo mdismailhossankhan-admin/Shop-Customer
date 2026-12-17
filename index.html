@@ -35,6 +35,23 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 @media(max-width:900px){.header-add{font-size:11px;padding:8px}.layout{grid-template-columns:1fr;margin:14px}.sidebar{min-height:0;padding:12px;display:flex;overflow:auto;gap:5px}.side-label,.side-divider,.autosave,.shop-card{display:none}.nav-btn{min-width:max-content;width:auto;padding:10px}.topbar{padding:0 14px}.brand{min-width:auto}.brand-name{font-size:15px}.brand-sub{display:none}.search-wrap{max-width:none}.stats{grid-template-columns:repeat(2,1fr)}.main{padding:15px}}
 @media(max-width:560px){.topbar{height:auto;min-height:76px;gap:10px;flex-wrap:wrap}.brand-mark{width:38px;height:38px}.brand-name{font-size:13px}.search-wrap{order:3;flex-basis:100%;margin:0 0 8px}.top-actions{margin-left:auto}.layout{margin:10px 5px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.customer-name{font-size:20px}.due-box{margin-left:0}}
 @media print{.topbar,.sidebar,.no-print,.modal,#toast{display:none!important}.layout{display:block;margin:0}.main{border:0;padding:0;background:white}.invoice-print{display:block!important}}
+
+/* V8 restored quick product picker */
+.bulk-picker{position:fixed;inset:0;background:#0c20384d;display:none;align-items:center;justify-content:center;padding:18px;z-index:80}
+.bulk-picker.show{display:flex}
+.bulk-picker-box{background:#fff;border-radius:16px;padding:18px;width:min(950px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #10263b40}
+.bulk-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.bulk-picker-head h3{margin:0;color:#155f8c}
+.bulk-picker-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bulk-picker-search{width:100%;border:1px solid #d3dde6;border-radius:9px;padding:11px 12px;margin:8px 0}
+.bulk-picker-table{min-width:650px}
+.bulk-picker-table input{max-width:100%;border:1px solid #d3dde6;border-radius:9px;padding:9px 10px;background:#fff}
+.bulk-picker-table .bp-note{width:170px}
+.bulk-picker-table .bp-price{width:115px;text-align:right}
+.bulk-picker-table .bp-qty{width:90px;text-align:right}
+.bulk-picker-table input[type=checkbox]{width:19px;height:19px;accent-color:#138d83}
+@media(max-width:560px){.bulk-picker{padding:7px}.bulk-picker-box{padding:12px;max-height:96vh}.bulk-picker-table th,.bulk-picker-table td{padding:9px 8px}}
+
 </style>
 </head>
 <body>
@@ -57,6 +74,18 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 <main class="main" id="main"></main>
 </div>
 <div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">তথ্য</h3><button class="btn red" onclick="closeModal()">✕ বন্ধ</button></div><div id="modalBody"></div></div></div>
+
+<div class="bulk-picker" id="bulkPicker" onclick="if(event.target===this)closeBulkPicker()">
+ <div class="bulk-picker-box">
+  <div class="bulk-picker-head"><h3>এই কাস্টমারের পণ্য নির্বাচন</h3><button class="btn red" type="button" onclick="closeBulkPicker()">✕ বন্ধ</button></div>
+  <div class="muted">প্রোডাক্ট নির্বাচন করে একই সারিতে নোট, এই কাস্টমারের দাম এবং পরিমাণ ঠিক করুন।</div>
+  <input id="bulkSearch" class="bulk-picker-search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." oninput="renderBulkRows()">
+  <div class="bulk-picker-tools"><button class="btn" type="button" onclick="bulkSelectAll(true)">সব নির্বাচন</button><button class="btn" type="button" onclick="bulkSelectAll(false)">সব বাদ</button></div>
+  <div id="bulkRows"></div>
+  <div class="btn-row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" type="button" onclick="addBulkToInvoice()">নির্বাচিত পণ্য চালানে যোগ করুন</button></div>
+ </div>
+</div>
+
 <div id="toast"></div>
 <script>
 const STORE='gsbd_customer_ledger_v7';
@@ -185,9 +214,76 @@ function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').
 function closeModal(){$('modal').classList.remove('show')}
 function customerForm(id=''){let c=id?db.customers.find(x=>x.id===id):{name:'',phone:'',address:''};showModal(id?'কাস্টমার তথ্য সম্পাদনা':'নতুন কাস্টমার যোগ',`<form onsubmit="saveCustomer(event,'${id}')"><div class="form-grid"><div class="field"><label>কাস্টমারের নাম *</label><input id="fName" required value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="fPhone" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="fAddress" rows="2">${esc(c.address)}</textarea></div></div><div class="btn-row" style="margin-top:18px"><button class="btn primary">সংরক্ষণ</button></div></form>`)}
 function saveCustomer(e,id){e.preventDefault();let c=id?db.customers.find(x=>x.id===id):null;if(!c){c={id:'C-'+String(db.nextCustomer++).padStart(5,'0'),catalog:[],invoices:[],payments:[]};db.customers.push(c)}c.name=$('fName').value.trim();c.phone=$('fPhone').value.trim();c.address=$('fAddress').value.trim();save();closeModal();toast('কাস্টমার সংরক্ষণ হয়েছে');render();if(id)openCustomer(id)}
-function invoiceForm(cid,iid=''){let c=db.customers.find(x=>x.id===cid),old=iid?c.invoices.find(x=>x.id===iid):null;let rows=old?.items||[{productId:'',nameAtSale:'',qty:1,unit:0,note:''}];showModal(old?'চালান সম্পাদনা':'নতুন চালান তৈরি',`<form onsubmit="saveInvoice(event,'${cid}','${iid}')"><div class="form-grid"><div class="field"><label>চালান তারিখ</label><input type="date" id="invDate" value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class="field"><label>নোট</label><input id="invNote" value="${esc(old?.note||'')}"></div></div><div id="invRows">${rows.map((r,n)=>invoiceRow(c,r,n)).join('')}</div><button type="button" class="btn" onclick="addInvoiceRow('${cid}')">＋ পণ্য যোগ করুন</button><div class="summary"><span>মোট: <strong id="invTotal">${money(invoiceTotal({items:rows}))}</strong></span></div><div class="btn-row" style="margin-top:16px"><button class="btn primary">চালান সংরক্ষণ</button></div></form>`)}
+function invoiceForm(cid,iid=''){let c=db.customers.find(x=>x.id===cid),old=iid?c.invoices.find(x=>x.id===iid):null;let rows=old?.items||[{productId:'',nameAtSale:'',qty:1,unit:0,note:''}];showModal(old?'চালান সম্পাদনা':'নতুন চালান তৈরি',`<form onsubmit="saveInvoice(event,'${cid}','${iid}')"><div class="form-grid"><div class="field"><label>চালান তারিখ</label><input type="date" id="invDate" value="${old?.date||new Date().toISOString().slice(0,10)}"></div><div class="field"><label>নোট</label><input id="invNote" value="${esc(old?.note||'')}"></div></div><div id="invRows">${rows.map((r,n)=>invoiceRow(c,r,n)).join('')}</div><div class="btn-row" style="margin-top:12px"><button type="button" class="btn primary" onclick="openBulkPicker('${cid}')">▦ দ্রুত পণ্য নির্বাচন</button><button type="button" class="btn" onclick="addInvoiceRow('${cid}')">＋ ম্যানুয়ালি পণ্য যোগ</button></div><div class="summary"><span>মোট: <strong id="invTotal">${money(invoiceTotal({items:rows}))}</strong></span></div><div class="btn-row" style="margin-top:16px"><button class="btn primary">চালান সংরক্ষণ</button></div></form>`)}
 function invoiceRow(c,r,n){return`<div class="form-grid inv-row" style="border-top:1px solid #e7edf2;padding:10px 0"><div class="field"><label>পণ্য</label><select class="i-product" onchange="chooseProduct(this)"><option value="">পণ্য নির্বাচন</option>${(c.catalog||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===r.productId?'selected':''}>${esc(p.name)}</option>`).join('')}</select><input class="i-name" placeholder="পণ্যের নাম" value="${esc(r.nameAtSale)}" style="margin-top:5px"></div><div class="field"><label>পরিমাণ ও একক মূল্য</label><div style="display:flex;gap:6px"><input class="i-qty" type="number" min="0.01" step="any" value="${r.qty}" oninput="calcInvoiceForm()" placeholder="Qty"><input class="i-unit" type="number" min="0" step="any" value="${poishaToTaka(r.unit)}" oninput="calcInvoiceForm()" placeholder="একক মূল্য (টাকা)"></div><input class="i-note" placeholder="পণ্যের সংক্ষিপ্ত নোট (ঐচ্ছিক)" value="${esc(r.note||'')}" style="margin-top:5px"><button type="button" class="btn small red" onclick="this.closest('.inv-row').remove();calcInvoiceForm()">লাইন বাদ দিন</button></div></div>`}
 function addInvoiceRow(cid){let c=db.customers.find(x=>x.id===cid);$('invRows').insertAdjacentHTML('beforeend',invoiceRow(c,{productId:'',nameAtSale:'',qty:1,unit:0},0))}
+
+let bulkPickerCustomerId='';
+function openBulkPicker(cid){
+ bulkPickerCustomerId=cid;
+ $('bulkSearch').value='';
+ renderBulkRows();
+ $('bulkPicker').classList.add('show');
+}
+function closeBulkPicker(){$('bulkPicker').classList.remove('show')}
+function currentInvoiceRow(productId){
+ return [...document.querySelectorAll('#invRows .inv-row')].find(r=>r.querySelector('.i-product')?.value===productId);
+}
+function renderBulkRows(){
+ const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
+ if(!c){$('bulkRows').innerHTML='<div class="empty">কাস্টমার পাওয়া যায়নি।</div>';return}
+ const q=($('bulkSearch').value||'').trim().toLocaleLowerCase();
+ const list=(c.catalog||[]).map((p,index)=>({...p,_index:index}))
+  .filter(p=>p.active!==false&&p.name.toLocaleLowerCase().includes(q));
+ if(!list.length){$('bulkRows').innerHTML='<div class="empty">কোনো পণ্য পাওয়া যায়নি। আগে এই কাস্টমারের পণ্য তালিকায় পণ্য যোগ করুন।</div>';return}
+ $('bulkRows').innerHTML=`<div class="table-wrap"><table class="bulk-picker-table"><thead><tr><th>নির্বাচন</th><th>পণ্যের নাম</th><th>Product Note</th><th style="text-align:right">এই কাস্টমারের দাম (৳)</th><th style="text-align:right">পরিমাণ</th></tr></thead><tbody>${list.map(p=>{
+  const row=currentInvoiceRow(p.id);
+  const note=row?.querySelector('.i-note')?.value||'';
+  const qty=row?.querySelector('.i-qty')?.value||1;
+  const unit=row?row.querySelector('.i-unit')?.value:poishaToTaka(p.price);
+  return `<tr data-bulk-index="${p._index}">
+   <td><input class="bp-check" type="checkbox" ${row?'checked':''} aria-label="${esc(p.name)} নির্বাচন"></td>
+   <td><b>${esc(p.name)}</b></td>
+   <td><input class="bp-note" type="text" maxlength="240" value="${esc(note)}" placeholder="ঐচ্ছিক নোট"></td>
+   <td><input class="bp-price" type="number" min="0" step="0.01" value="${esc(unit)}"></td>
+   <td><input class="bp-qty" type="number" min="0.01" step="any" value="${esc(qty)}"></td>
+  </tr>`;
+ }).join('')}</tbody></table></div>`;
+}
+function bulkSelectAll(checked){document.querySelectorAll('#bulkRows .bp-check').forEach(x=>x.checked=checked)}
+function addBulkToInvoice(){
+ const c=db.customers.find(x=>x.id===bulkPickerCustomerId);
+ if(!c)return;
+ const rows=[...document.querySelectorAll('#bulkRows tbody tr')];
+ const selected=rows.filter(r=>r.querySelector('.bp-check')?.checked);
+ if(!selected.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return}
+ const prepared=[];
+ for(const r of selected){
+  const p=c.catalog[Number(r.dataset.bulkIndex)];
+  const qty=Number(r.querySelector('.bp-qty').value);
+  const priceText=r.querySelector('.bp-price').value;
+  if(!p||!Number.isFinite(qty)||qty<=0){alert((p?.name||'পণ্য')+': সঠিক পরিমাণ লিখুন');return}
+  let unit;
+  try{unit=takaToPoisha(priceText)}catch(e){alert((p?.name||'পণ্য')+': '+e.message);return}
+  if(!Number.isSafeInteger(unit)||unit<0){alert((p?.name||'পণ্য')+': সঠিক দাম লিখুন');return}
+  prepared.push({p,qty,unit,note:r.querySelector('.bp-note').value.trim()});
+ }
+ for(const x of prepared){
+  let row=currentInvoiceRow(x.p.id);
+  if(!row){
+   $('invRows').insertAdjacentHTML('beforeend',invoiceRow(c,{productId:x.p.id,nameAtSale:x.p.name,qty:x.qty,unit:x.unit,note:x.note},0));
+   row=currentInvoiceRow(x.p.id);
+  }else{
+   row.querySelector('.i-name').value=x.p.name;
+   row.querySelector('.i-qty').value=x.qty;
+   row.querySelector('.i-unit').value=poishaToTaka(x.unit);
+   row.querySelector('.i-note').value=x.note;
+  }
+ }
+ closeBulkPicker();
+ calcInvoiceForm();
+}
+
 function chooseProduct(sel){let row=sel.closest('.inv-row'),c=db.customers.find(x=>x.id===currentCustomerId)||db.customers.find(x=>x.catalog?.some(p=>p.id===sel.value));let p=c?.catalog?.find(p=>p.id===sel.value);if(p){row.querySelector('.i-name').value=p.name;row.querySelector('.i-unit').value=poishaToTaka(p.price)}calcInvoiceForm()}
 function calcInvoiceForm(){let total=0;document.querySelectorAll('.inv-row').forEach(r=>total+=(+r.querySelector('.i-qty').value||0)*takaToPoisha(r.querySelector('.i-unit').value));let el=$('invTotal');if(el)el.textContent=money(total)}
 function saveInvoice(e,cid,iid){e.preventDefault();if(iid&&!confirm('এই সংরক্ষিত চালানের তথ্য পরিবর্তন করতে নিশ্চিত?'))return;let c=db.customers.find(x=>x.id===cid),items=[...document.querySelectorAll('.inv-row')].map(r=>({productId:r.querySelector('.i-product').value,nameAtSale:r.querySelector('.i-name').value.trim(),qty:+r.querySelector('.i-qty').value||0,unit:takaToPoisha(r.querySelector('.i-unit').value),note:r.querySelector('.i-note')?.value||''})).filter(x=>x.nameAtSale&&x.qty>0);if(!items.length){alert('অন্তত একটি পণ্য যোগ করুন');return}let inv={id:iid||nextInvoiceId(c),date:$('invDate').value,items,total:items.reduce((s,x)=>s+x.qty*x.unit,0),note:$('invNote').value};if(iid){let n=c.invoices.findIndex(x=>x.id===iid);c.invoices[n]=inv}else c.invoices.push(inv);save();closeModal();detailTab='invoices';customerDetail();toast('চালান সংরক্ষণ হয়েছে')}
